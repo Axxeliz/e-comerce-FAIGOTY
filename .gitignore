@@ -1,0 +1,34 @@
+# Python General
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entornos Virtuales
+venv/
+.venv/
+env/
+.env_win/
+
+# Variables de Entorno y Secretos
+.env
+.flaskenv
+
+# Base de Datos
+*.db
+*.sqlite3
+*.sqlite
+
+# Carpeta de instancia de Flask
+instance/
+
+# IDEs y Editores
+.idea/
+.vscode/
+*.swp
+
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# Logs y Errores
+*.log
+errors.txt

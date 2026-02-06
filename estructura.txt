@@ -1,0 +1,28 @@
+Faigothy_dev_2.0/
+│
+├── app/                        # Carpeta principal del código
+│   ├── __init__.py             # "Fábrica de Aplicación" (Inicializa DB, Login, etc.)
+│   ├── models.py               # TUS TABLAS (Aquí defines la DB desde código)
+│   ├── config.py               # Configuraciones (Claves secretas, URL de la DB)
+│   │
+│   ├── static/                 # Archivos públicos
+│   │   ├── css/
+│   │   ├── js/
+│   │   └── uploads/            # Aquí se guardarán las fotos de productos nuevas
+│   │
+│   ├── templates/              # Tus HTMLs
+│   │   ├── base.html           # El "esqueleto" (navbar, footer)
+│   │   ├── auth/               # login.html, register.html
+│   │   ├── public/             # home.html, producto.html, carrito.html
+│   │   └── admin/              # dashboard.html, nuevo_producto.html
+│   │
+│   └── routes/                 # Los "Blueprints" (Lógica dividida)
+│       ├── __init__.py
+│       ├── auth.py             # Rutas de autenticación
+│       ├── public.py           # Rutas que ve el cliente
+│       └── admin.py            # Rutas del panel de control
+│
+├── migrations/                 # (NUEVO) Historial de cambios de tu DB
+├── run.py                      # Archivo para ejecutar el servidor
+├── requirements.txt            # Lista de librerías
+└── .env                        # Variables de entorno (secretos)
