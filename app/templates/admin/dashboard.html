@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Panel de Administración{% endblock %}
+{% block title %}Panel de Administración - FAIGOTHY{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
@@ -17,49 +17,54 @@
     </div>
 
     <div class="row">
-        <div class="col-md-6">
-            <div class="card mb-4 shadow-sm">
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm h-100">
                 <div class="card-header bg-secondary text-white">
-                    <h5 class="mb-0">Gestión Rápida de Categorías</h5>
+                    <h5 class="mb-0">📂 Categorías</h5>
                 </div>
                 <div class="card-body">
-                    <p class="text-muted small">Crea las categorías aquí para que aparezcan disponibles al subir un producto.</p>
-                    
-                    <form action="{{ url_for('admin.create_category') }}" method="POST" class="row g-2 align-items-center">
+                    <form action="{{ url_for('admin.create_category') }}" method="POST" class="row g-2 align-items-center mb-3">
                         <div class="col-auto flex-grow-1">
-                            <input type="text" name="name" class="form-control" placeholder="Ej: Anillos, Collares, Ropa..." required>
+                            <input type="text" name="name" class="form-control form-control-sm" placeholder="Nueva categoría..." required>
                         </div>
                         <div class="col-auto">
-                            <button type="submit" class="btn btn-dark">
-                                <i class="bi bi-folder-plus"></i> Crear
-                            </button>
+                            <button type="submit" class="btn btn-dark btn-sm">Crear</button>
                         </div>
                     </form>
-
-                    <div class="mt-3">
-                        <small class="text-muted">Existentes:</small> 
+                    <div style="max-height: 80px; overflow-y: auto;">
                         {% for cat in all_categories %}
-                            <span class="badge bg-light text-dark border">{{ cat.name }}</span>
+                            <span class="badge bg-light text-dark border mb-1">{{ cat.name }}</span>
                         {% else %}
-                            <span class="text-muted small">No hay categorías aún.</span>
+                            <span class="text-muted small">Sin categorías.</span>
                         {% endfor %}
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card mb-4 shadow-sm border-warning">
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm border-warning h-100">
                 <div class="card-header bg-warning text-dark">
-                    <h5 class="mb-0">🎟️ Marketing & Descuentos</h5>
+                    <h5 class="mb-0">🎟️ Cupones</h5>
                 </div>
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <h5 class="card-title">Cupones de Descuento</h5>
-                        <p class="card-text text-muted small">Crea códigos promocionales para tus clientes.</p>
-                    </div>
-                    <a href="{{ url_for('admin.manage_coupons') }}" class="btn btn-outline-dark">
-                        Gestionar Cupones
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <p class="card-text text-muted small">Gestiona tus códigos de descuento y promociones activas.</p>
+                    <a href="{{ url_for('admin.manage_coupons') }}" class="btn btn-outline-dark btn-sm w-100">
+                        Gestionar Marketing
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm border-info h-100">
+                <div class="card-header bg-info text-dark">
+                    <h5 class="mb-0">✨ Diseños a Medida</h5>
+                </div>
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <p class="card-text text-muted small">Revisa las solicitudes de joyas personalizadas y fotos de referencia.</p>
+                    <a href="{{ url_for('admin.custom_orders') }}" class="btn btn-dark btn-sm w-100">
+                        Ver Solicitudes
                     </a>
                 </div>
             </div>
@@ -87,16 +92,12 @@
                         <tr>
                             <td>
                                 <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" 
-                                     alt="{{ product.name }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                                     alt="{{ product.name }}" style="width: 45px; height: 45px; object-fit: cover; border-radius: 5px;">
                             </td>
                             <td>
-                                {{ product.name }}<br>
+                                <span class="fw-bold">{{ product.name }}</span><br>
                                 <small class="text-muted">
-                                    {% if product.category %}
-                                        📂 {{ product.category.name }}
-                                    {% else %}
-                                        📂 Sin categoría
-                                    {% endif %}
+                                    {% if product.category %}📂 {{ product.category.name }}{% else %}📂 Sin categoría{% endif %}
                                 </small>
                             </td>
                             <td>${{ product.price }}</td>
@@ -108,16 +109,11 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <a href="{{ url_for('admin.edit_product', product_id=product.id) }}" class="btn btn-sm btn-primary">Editar</a>
-                                
-                                <form action="{{ url_for('admin.delete_product', product_id=product.id) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Estás seguro de eliminar este producto?');">
-                                    <button type="submit" class="btn btn-sm btn-danger">Borrar</button>
+                                <a href="{{ url_for('admin.edit_product', product_id=product.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                <form action="{{ url_for('admin.delete_product', product_id=product.id) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar producto?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="5" class="text-center">No hay productos cargados.</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -129,48 +125,50 @@
     <div class="card shadow-sm mb-5">
         <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
             <h4 class="mb-0">Últimas 5 Órdenes</h4>
-            <small>Resumen rápido</small>
+            <small>Resumen de ventas recientes</small>
         </div>
         <div class="card-body">
-            <table class="table table-striped align-middle">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Cliente</th>
-                        <th>Fecha</th>
-                        <th>Total</th>
-                        <th>Estado</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for order in orders %}
-                    <tr>
-                        <td>#{{ order.id }}</td>
-                        <td>
-                            {{ order.user.name }}<br>
-                            <small class="text-muted">{{ order.user.email }}</small>
-                        </td>
-                        <td>{{ order.date_ordered.strftime('%d/%m %H:%M') }}</td>
-                        <td><strong>${{ order.total_price }}</strong></td>
-                        <td>
-                            {% if order.status == 'Pendiente' %}
-                                <span class="badge bg-warning text-dark">Pendiente</span>
-                            {% elif order.status == 'Enviado' %}
-                                <span class="badge bg-primary">Enviado</span>
-                            {% elif order.status == 'Entregado' %}
-                                <span class="badge bg-success">Entregado</span>
-                            {% else %}
-                                <span class="badge bg-secondary">{{ order.status }}</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="5" class="text-center">Aún no hay ventas.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>
+                                {{ order.customer_name }} {% if not order.user_id %}<span class="badge bg-secondary" style="font-size: 0.6rem;">Guest</span>{% endif %}
+                                <br><small class="text-muted">{{ order.customer_email }}</small>
+                            </td>
+                            <td>{{ order.date_ordered.strftime('%d/%m %H:%M') }}</td>
+                            <td><strong>${{ order.total_price }}</strong></td>
+                            <td>
+                                {% if order.status == 'Pendiente' %}
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                {% elif order.status == 'Enviado' %}
+                                    <span class="badge bg-primary">Enviado</span>
+                                {% elif order.status == 'Entregado' %}
+                                    <span class="badge bg-success">Entregado</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ order.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">No hay ventas registradas.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             <div class="text-center mt-3">
                 <a href="{{ url_for('admin.view_orders') }}" class="btn btn-outline-primary btn-sm">Ir a Gestión Detallada de Envíos</a>
             </div>

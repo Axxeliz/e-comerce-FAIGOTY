@@ -1,6 +1,6 @@
 from flask import Blueprint, current_app, render_template, request, session, redirect, url_for, flash, abort
 from flask_login import login_required, current_user
-from app.models import Product, Order, OrderItem, Review, Coupon, StockLog
+from app.models import CustomOrder, Product, Order, OrderItem, Review, Coupon, StockLog, Category 
 from app import db, mail
 from app.forms import UpdateAccountForm, ReviewForm
 from PIL import Image
@@ -8,7 +8,9 @@ import secrets
 import os
 import unicodedata
 from sqlalchemy.sql.expression import func
-from flask_mail import Message 
+from flask_mail import Message
+from sqlalchemy import desc
+from werkzeug.utils import secure_filename
 
 public_bp = Blueprint('public', __name__)
 
@@ -60,48 +62,82 @@ def profile():
     
     return render_template('public/profile.html', title='Mi Perfil', image_file=image_file, form=form, orders=my_orders)
 
-# HOME, CATÁLOGO Y BÚSQUEDA
+# HOME, CATÁLOGO Y BÚSQUEDA (MODIFICADO)
 
 @public_bp.route('/')
 def home():
-    query = Product.query
-    
-    # 1. Filtro por Categoría
-    category_id = request.args.get('category_id')
-    if category_id:
-        query = query.filter_by(category_id=category_id)
-    
-    # 2. Búsqueda (Texto)
+    # 1. SI ES UNA BÚSQUEDA ESPECÍFICA (Barra de búsqueda)
     search_query = request.args.get('q')
     if search_query:
-        # Si hay búsqueda, priorizamos la relevancia sobre el ordenamiento SQL
-        all_products = query.all()
+        session['last_search'] = search_query # Guardamos para recomendaciones futuras
+        
+        # Lógica de búsqueda
+        all_products = Product.query.all()
         clean_search = normalize_text(search_query)
         products = [
             p for p in all_products 
             if clean_search in normalize_text(p.name) or clean_search in normalize_text(p.description)
         ]
-        return render_template('public/home.html', products=products, pagination=None, sort_option=None)
-    
-    # 3. ORDENAMIENTO 
-    sort_option = request.args.get('sort', 'newest') # Por defecto: 'newest'
-    
-    if sort_option == 'price_asc':
-        query = query.order_by(Product.price.asc())       
-    elif sort_option == 'price_desc':
-        query = query.order_by(Product.price.desc())     
-    else:
-        query = query.order_by(Product.id.desc())         
+        # Renderizamos plantilla de resultados
+        return render_template('public/search_results.html', products=products, query=search_query)
 
-    # 4. Paginación
-    page = request.args.get('page', 1, type=int)
-    per_page = 6 
-    products_pagination = query.paginate(page=page, per_page=per_page)
+    # 2. SI ES UNA VISTA DE CATEGORÍA (Botón "Ver más")
+    category_id = request.args.get('category_id')
+    if category_id:
+        page = request.args.get('page', 1, type=int)
+        per_page = 12 # Paginación para vistas de categoría
+        
+        query = Product.query.filter_by(category_id=category_id)
+        
+        # Ordenamiento opcional dentro de la categoría
+        sort_option = request.args.get('sort', 'newest')
+        if sort_option == 'price_asc':
+            query = query.order_by(Product.price.asc())       
+        elif sort_option == 'price_desc':
+            query = query.order_by(Product.price.desc())     
+        else:
+            query = query.order_by(Product.id.desc())
+            
+        products_pagination = query.paginate(page=page, per_page=per_page)
+        category = Category.query.get(category_id)
+        
+        return render_template('public/category_view.html', 
+                               products=products_pagination.items, 
+                               pagination=products_pagination,
+                               category=category,
+                               sort_option=sort_option)
+
+    # 3. VISTA HOME PRINCIPAL
     
+    # A. Novedades (Últimos 4 agregados)
+    new_arrivals = Product.query.order_by(desc(Product.id)).limit(4).all()
+    
+    # B. Recomendados (Basado en historial de sesión)
+    recommended = []
+    last_search = session.get('last_search')
+    if last_search:
+        all_prods = Product.query.all()
+        clean_search = normalize_text(last_search)
+        # Buscamos coincidencias y limitamos a 4
+        recommended = [p for p in all_prods if clean_search in normalize_text(p.name)][:4]
+    
+    # C. Bloques por Categoría (4 productos por cada una)
+    categories = Category.query.all()
+    category_blocks = []
+    
+    for cat in categories:
+        prods = Product.query.filter_by(category_id=cat.id).limit(4).all()
+        if prods: # Solo mostramos categorías que tengan productos
+            category_blocks.append({
+                'category': cat,
+                'products': prods
+            })
+
     return render_template('public/home.html', 
-                           products=products_pagination.items, 
-                           pagination=products_pagination,
-                           sort_option=sort_option) 
+                           new_arrivals=new_arrivals, 
+                           recommended=recommended, 
+                           category_blocks=category_blocks,
+                           last_search=last_search)
 
 # DETALLE PRODUCTO 
 @public_bp.route('/product/<int:product_id>', methods=['GET', 'POST'])
@@ -253,96 +289,210 @@ def remove_from_cart(product_id):
 
 # CHECKOUT COMPLETO (STOCK LOGS + EMAIL)
 @public_bp.route('/checkout', methods=['GET', 'POST'])
-@login_required
 def checkout():
     cart_session = session.get('cart', {})
-    
     if not cart_session:
         flash('Tu carrito está vacío.', 'warning')
         return redirect(url_for('public.home'))
-        
-    if request.method == 'GET':
-        return render_template('public/checkout.html')
 
-    # Calcular total bruto para aplicar el descuento
+    # 1. PREPARAR DATOS PARA EL RESUMEN (Tanto para GET como para POST)
+    cart_products = []
     total_raw = 0
     for p_id, q in cart_session.items():
         p = Product.query.get(p_id)
-        if p: total_raw += p.price * q
+        if p:
+            subtotal = p.price * q
+            total_raw += subtotal
+            cart_products.append({'product': p, 'qty': q, 'subtotal': subtotal})
 
-    discount_amount = 0
+    # Calcular Descuento
+    discount = 0
     if 'coupon_discount' in session:
-        discount_amount = total_raw * (session['coupon_discount'] / 100)
-
-    order = Order(
-        user_id=current_user.id,
-        discount_amount=discount_amount,
-        coupon_code=session.get('coupon_code') 
-    )
-    db.session.add(order)
-    db.session.commit()
+        discount = round(total_raw * (session['coupon_discount'] / 100), 2)
     
-    try:
-        # Procesar items y stock
-        for p_id, quantity in cart_session.items():
-            product = Product.query.get(p_id)
-            
-            if product.stock < quantity:
-                raise Exception(f"Stock insuficiente para {product.name}")
-            
-            # 1. Resta el stock
-            product.stock -= quantity
-            
-            # 2. GUARDA EL LOG DE MOVIMIENTO
-            log = StockLog(
-                product=product,
-                change=-quantity, 
-                reason=f"Venta Orden #{order.id}"
-            )
-            db.session.add(log)
-            
-            order_item = OrderItem(
-                order_id=order.id,
-                product_id=product.id,
-                quantity=quantity,
-                price_at_purchase=product.price
-            )
-            db.session.add(order_item)
-            
-        db.session.commit() # Guardamos items y logs en DB
+    final_total = round(total_raw - discount, 2)
 
-        # ENVÍO DE CORREO
+    # 2. PROCESAR LA COMPRA (POST)
+    if request.method == 'POST':
+        # Capturamos datos del formulario
+        name = request.form.get('customer_name')
+        email = request.form.get('customer_email')
+        phone = request.form.get('customer_phone')
+        notes = request.form.get('shipping_notes')
+        payment = request.form.get('payment_method')
+        
+        # Datos del Mapa
+        lat = request.form.get('latitude')
+        lng = request.form.get('longitude')
+        address = request.form.get('shipping_address', 'Marcado en el mapa')
+
         try:
-            msg = Message(f'Pedido Confirmado - #{order.id}',
-                          sender=os.getenv('MAIL_USERNAME'),
-                          recipients=[current_user.email])
-            
-            msg.body = f"""Hola {current_user.name},
-            
-¡Gracias por tu compra en FAIGOTY! 
-Hemos recibido tu pedido correctamente.
+            # Creamos la Orden
+            new_order = Order(
+                customer_name=name,
+                customer_email=email,
+                customer_phone=phone,
+                shipping_address=address,
+                shipping_notes=notes,
+                latitude=float(lat) if lat else None,
+                longitude=float(lng) if lng else None,
+                payment_method=payment,
+                discount_amount=discount,
+                coupon_code=session.get('coupon_code'),
+                status='Pendiente'
+            )
 
-ID de Orden: #{order.id}
-Total: ${order.total_price}
+            # Si el usuario está logueado, vinculamos la orden a su cuenta
+            if current_user.is_authenticated:
+                new_order.user_id = current_user.id
 
-Pronto recibirás noticias sobre el envío.
+            db.session.add(new_order)
+            db.session.commit() # Guardamos para tener el ID de la orden
 
-Atentamente,
-El equipo de FAIGOTY
-"""
-            mail.send(msg)
+            # Procesar cada producto del carrito
+            for item in cart_products:
+                p = item['product']
+                qty = item['qty']
+
+                if p.stock < qty:
+                    raise Exception(f"Lo sentimos, no hay stock suficiente de {p.name}")
+
+                # Restar Stock
+                p.stock -= qty
+                
+                # Crear Log de Movimiento
+                log = StockLog(product=p, change=-qty, reason=f"Venta Orden #{new_order.id}")
+                db.session.add(log)
+
+                # Crear el Item de la Orden
+                order_item = OrderItem(
+                    order_id=new_order.id,
+                    product_id=p.id,
+                    quantity=qty,
+                    price_at_purchase=p.price
+                )
+                db.session.add(order_item)
+
+            db.session.commit()
+
+            # ENVÍO DE EMAIL (Confirmación)
+            try:
+                msg = Message(f'Pedido Faigothy #{new_order.id} Recibido',
+                              sender=current_app.config['MAIL_USERNAME'],
+                              recipients=[email])
+                
+                msg.body = f"¡Hola {name}!\n\nHemos recibido tu pedido con éxito.\n"
+                msg.body += f"Total a pagar: ${final_total}\nMétodo: {payment}\n"
+                
+                if payment == 'Transferencia SIPAP Bancaria':
+                    msg.body += "\nDatos para el pago:\nBanco: Itaú\nCta: 12345678\nTitular: Faigothy"
+                
+                mail.send(msg)
+            except Exception as e:
+                print(f"Error enviando correo: {e}")
+
+            # Limpiar carrito y cupones
+            session.pop('cart', None)
+            session.pop('coupon_code', None)
+            session.pop('coupon_discount', None)
+
+            flash('¡Pedido realizado con éxito! Revisa tu correo.', 'success')
+            return redirect(url_for('public.order_success', order_id=new_order.id))
+
         except Exception as e:
-            print(f"Error enviando correo: {e}")
+            db.session.rollback()
+            flash(f'Error al procesar el pedido: {str(e)}', 'danger')
+            return redirect(url_for('public.checkout'))
+
+    # 3. MOSTRAR EL FORMULARIO (GET)
+    return render_template('public/checkout.html', 
+                           cart_products=cart_products, 
+                           final_total=final_total, 
+                           discount=discount)
+
+# PÁGINA DE ÉXITO POST-COMPRA (CON SUBIDA DE COMPROBANTE)
+@public_bp.route('/order-success/<int:order_id>')
+def order_success(order_id):
+    order = Order.query.get_or_404(order_id)
+    # Seguridad: Solo permitimos ver esta página si es el dueño o si acaba de comprar
+    # (Por ahora la dejamos abierta para pruebas, pero luego podemos securizarla)
+    return render_template('public/order_success.html', order=order)
+
+@public_bp.route('/upload-receipt/<int:order_id>', methods=['POST'])
+def upload_receipt(order_id):
+    order = Order.query.get_or_404(order_id)
+    
+    if 'receipt' not in request.files:
+        flash('No se seleccionó ningún archivo', 'danger')
+        return redirect(url_for('public.order_success', order_id=order.id))
+    
+    file = request.files['receipt']
+    if file.filename == '':
+        flash('No se seleccionó ningún archivo', 'danger')
+        return redirect(url_for('public.order_success', order_id=order.id))
+
+    if file:
+        # Generamos un nombre seguro: comprobante_orden_5.jpg
+        filename = f"comprobante_orden_{order.id}_{secrets.token_hex(4)}.jpg"
+        file_path = os.path.join(current_app.root_path, 'static/receipts', filename)
         
-        # Limpieza final
-        session.pop('cart', None)
-        session.pop('coupon_code', None)
-        session.pop('coupon_discount', None)
+        # Guardar archivo
+        file.save(file_path)
         
-        flash('¡Compra exitosa! Te hemos enviado un correo de confirmación.', 'success')
-        return redirect(url_for('public.home'))
+        # Actualizar la base de datos
+        order.payment_receipt = filename
+        db.session.commit()
         
-    except Exception as e:
-        db.session.rollback()
-        flash(str(e), 'danger')
-        return redirect(url_for('public.view_cart'))
+        flash('¡Comprobante subido con éxito! Verificaremos tu pago a la brevedad.', 'success')
+        return redirect(url_for('public.order_success', order_id=order.id))
+    
+    # En caso de que falle el flujo del archivo
+    return redirect(url_for('public.order_success', order_id=order.id))
+
+# RUTA DE PEDIDO PERSONALIZADO (CORREGIDA INDENTACIÓN)
+@public_bp.route('/pedido-personalizado', methods=['GET', 'POST'])
+def custom_order():
+    if request.method == 'POST':
+        # 1. Datos del Cliente
+        name = request.form.get('name')
+        email = request.form.get('email')
+        phone = request.form.get('phone')
+    
+        # 2. Materiales (Booleano: si el check está marcado llega como 'on')
+        acero = True if request.form.get('material_stainless_steel') == 'on' else False
+        piedras = True if request.form.get('has_natural_stones') == 'on' else False
+        perlas = True if request.form.get('has_pearls') == 'on' else False
+    
+        details = request.form.get('details')
+    
+        # 3. Manejo de la Imagen de Referencia
+        filename = None
+        if 'reference_image' in request.files:
+            file = request.files['reference_image']
+            if file.filename != '':
+                filename = f"custom_{secrets.token_hex(4)}_{secure_filename(file.filename)}"
+                file_path = os.path.join(current_app.root_path, 'static/custom_requests', filename)
+                file.save(file_path)
+
+        try:
+            new_custom = CustomOrder(
+                customer_name=name,
+                customer_email=email,
+                customer_phone=phone,
+                material_stainless_steel=acero,
+                has_natural_stones=piedras,
+                has_pearls=perlas,
+                details=details,
+                reference_image=filename
+            )
+            db.session.add(new_custom)
+            db.session.commit()
+            
+            flash('¡Tu solicitud de diseño ha sido enviada! Te contactaremos con un presupuesto pronto.', 'success')
+            return redirect(url_for('public.home'))
+            
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error al enviar la solicitud: {str(e)}', 'danger')
+
+    return render_template('public/custom_order.html')

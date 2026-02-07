@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Gestión de Pedidos{% endblock %}
+{% block title %}Gestión de Pedidos - Faigothy{% endblock %}
 
 {% block content %}
 <div class="container py-4">
@@ -17,14 +17,15 @@
         </div>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card shadow-sm border-0">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 text-center">
                     <thead class="table-dark">
                         <tr>
                             <th>ID</th>
                             <th>Cliente</th>
+                            <th>Pago</th>
                             <th>Fecha</th>
                             <th>Total</th>
                             <th>Estado Actual</th>
@@ -36,12 +37,20 @@
                         {% for order in orders %}
                         <tr>
                             <td><strong>#{{ order.id }}</strong></td>
+                            <td class="text-start">
+                                <div>{{ order.customer_name }}</div>
+                                <small class="text-muted">
+                                    {{ order.customer_email }} 
+                                    {% if not order.user_id %}<span class="badge bg-secondary ms-1" style="font-size: 0.6rem;">Invitado</span>{% endif %}
+                                </small>
+                            </td>
                             <td>
-                                <div>{{ order.user.name }}</div>
-                                <small class="text-muted">{{ order.user.email }}</small>
+                                <small class="badge bg-light text-dark border">
+                                    {% if 'SIPAP' in order.payment_method %}🏦 SIPAP{% else %}💵 Efectivo{% endif %}
+                                </small>
                             </td>
                             <td>{{ order.date_ordered.strftime('%d/%m/%Y %H:%M') }}</td>
-                            <td class="fw-bold">${{ order.total_price }}</td>
+                            <td class="fw-bold text-primary">${{ order.total_price }}</td>
                             <td>
                                 {% if order.status == 'Pendiente' %}
                                     <span class="badge bg-warning text-dark">Pendiente</span>
@@ -54,7 +63,7 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <div class="btn-group btn-group-sm">
+                                <div class="btn-group btn-group-sm shadow-sm">
                                     {% if order.status != 'Enviado' and order.status != 'Entregado' %}
                                     <a href="{{ url_for('admin.update_order_status', order_id=order.id, new_status='Enviado') }}" class="btn btn-outline-primary" title="Marcar como Enviado">
                                         <i class="bi bi-truck"></i>
@@ -75,78 +84,92 @@
                                 </div>
                             </td>
                             <td>
-                                <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="collapse" data-bs-target="#adminOrder{{ order.id }}">
-                                    Ver Detalles
+                                <button class="btn btn-sm btn-dark" type="button" data-bs-toggle="collapse" data-bs-target="#adminOrder{{ order.id }}">
+                                    <i class="bi bi-eye"></i>
                                 </button>
                             </td>
                         </tr>
                         
                         <tr>
-                            <td colspan="7" class="p-0 border-0">
-                                <div class="collapse bg-light p-4" id="adminOrder{{ order.id }}">
-                                    <div class="row">
-                                        <div class="col-md-8">
-                                            <h6 class="text-uppercase text-muted small fw-bold mb-3">Productos en la orden</h6>
-                                            <ul class="list-group shadow-sm">
-                                                {% for item in order.items %}
-                                                <li class="list-group-item d-flex justify-content-between align-items-center">
-                                                    <div class="d-flex align-items-center">
-                                                        <img src="{{ url_for('static', filename='uploads/' + item.product.image_file) }}" 
-                                                             class="rounded me-3" width="40" height="40" style="object-fit: cover;">
-                                                        <div>
-                                                            <span class="fw-bold">{{ item.product.name }}</span>
-                                                            <br>
-                                                            <small class="text-muted">ID: {{ item.product.id }}</small>
+                            <td colspan="8" class="p-0 border-0">
+                                <div class="collapse bg-light" id="adminOrder{{ order.id }}">
+                                    <div class="p-4 border-top border-bottom border-secondary-subtle shadow-inner">
+                                        <div class="row g-4 text-start">
+                                            <div class="col-md-4">
+                                                <h6 class="text-uppercase fw-bold mb-3 small"><i class="bi bi-list-stars"></i> Productos</h6>
+                                                <ul class="list-group list-group-flush shadow-sm rounded">
+                                                    {% for item in order.items %}
+                                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                        <div class="d-flex align-items-center">
+                                                            <img src="{{ url_for('static', filename='uploads/' + item.product.image_file) }}" 
+                                                                 class="rounded me-2" width="35" height="35" style="object-fit: cover;">
+                                                            <span class="small">{{ item.product.name }}</span>
                                                         </div>
-                                                    </div>
-                                                    <span class="badge bg-secondary rounded-pill">{{ item.quantity }} x ${{ item.price_at_purchase }}</span>
-                                                </li>
-                                                {% endfor %}
-                                            </ul>
-                                        </div>
+                                                        <span class="badge bg-secondary rounded-pill small">{{ item.quantity }}</span>
+                                                    </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
 
-                                        <div class="col-md-4">
-                                            <h6 class="text-uppercase text-muted small fw-bold mb-3">Resumen Financiero</h6>
-                                            <div class="card border-0 shadow-sm">
-                                                <div class="card-body">
-                                                    {% set discount_val = order.discount_amount or 0 %}
-                                                    {% set subtotal = order.total_price + discount_val %}
+                                            <div class="col-md-4">
+                                                <h6 class="text-uppercase fw-bold mb-3 small"><i class="bi bi-geo-alt-fill"></i> Datos de Entrega</h6>
+                                                <div class="bg-white p-3 rounded shadow-sm border">
+                                                    <p class="mb-1 small"><strong>Teléfono:</strong> <a href="https://wa.me/{{ order.customer_phone }}" target="_blank" class="text-decoration-none">{{ order.customer_phone }} <i class="bi bi-whatsapp text-success"></i></a></p>
+                                                    <p class="mb-2 small"><strong>Notas:</strong> <span class="text-muted">{{ order.shipping_notes or 'Sin notas' }}</span></p>
                                                     
-                                                    <div class="d-flex justify-content-between mb-2">
-                                                        <span>Subtotal:</span>
-                                                        <span>${{ subtotal }}</span>
-                                                    </div>
-
-                                                    {% if discount_val > 0 %}
-                                                    <div class="d-flex justify-content-between mb-2 text-success">
-                                                        <span>
-                                                            <i class="bi bi-tag-fill"></i> Cupón 
-                                                            {% if order.coupon_code %}
-                                                                <strong>"{{ order.coupon_code }}"</strong>
-                                                            {% else %}
-                                                                (General)
-                                                            {% endif %}
-                                                        </span>
-                                                        <span>- ${{ discount_val }}</span>
-                                                    </div>
+                                                    {% if order.latitude and order.longitude %}
+                                                    <a href="https://www.google.com/maps/search/?api=1&query={{ order.latitude }},{{ order.longitude }}" target="_blank" class="btn btn-danger btn-sm w-100">
+                                                        <i class="bi bi-map"></i> Abrir ubicación GPS
+                                                    </a>
+                                                    {% else %}
+                                                    <span class="text-muted small italic">Ubicación GPS no disponible</span>
                                                     {% endif %}
-
-                                                    <hr>
-                                                    
-                                                    <div class="d-flex justify-content-between align-items-center">
-                                                        <strong class="fs-6">Total Cobrado:</strong>
-                                                        <strong class="fs-4 text-primary">${{ order.total_price }}</strong>
-                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </div>
-                                </div>
+
+                                            <div class="col-md-4">
+                                                <h6 class="text-uppercase fw-bold mb-3 small"><i class="bi bi-cash-stack"></i> Pago y Comprobante</h6>
+                                                <div class="card border-0 shadow-sm mb-3">
+                                                    <div class="card-body py-2">
+                                                        <div class="d-flex justify-content-between mb-1 small">
+                                                            <span>Método:</span>
+                                                            <strong>{{ order.payment_method }}</strong>
+                                                        </div>
+                                                        {% if order.discount_amount > 0 %}
+                                                        <div class="d-flex justify-content-between mb-1 small text-success">
+                                                            <span>Descuento:</span>
+                                                            <strong>-${{ order.discount_amount }}</strong>
+                                                        </div>
+                                                        {% endif %}
+                                                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                                                            <span class="fw-bold">Total:</span>
+                                                            <span class="fs-5 fw-bold text-primary">${{ order.total_price }}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {% if order.payment_receipt %}
+                                                <div class="text-center">
+                                                    <p class="small text-muted mb-1 fw-bold text-uppercase">Comprobante de Pago:</p>
+                                                    <a href="{{ url_for('static', filename='receipts/' + order.payment_receipt) }}" target="_blank">
+                                                        <img src="{{ url_for('static', filename='receipts/' + order.payment_receipt) }}" 
+                                                             class="img-thumbnail shadow-sm" style="max-height: 150px; cursor: zoom-in;">
+                                                    </a>
+                                                </div>
+                                                {% elif 'SIPAP' in order.payment_method %}
+                                                <div class="alert alert-warning py-2 small mb-0">
+                                                    <i class="bi bi-exclamation-triangle"></i> Pendiente de comprobante.
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div> 
+                                    </div> 
+                                </div> 
                             </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="7" class="text-center py-4">No hay pedidos registrados.</td>
+                            <td colspan="8" class="text-center py-4 text-muted">No hay pedidos registrados aún.</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -155,4 +178,9 @@
         </div>
     </div>
 </div>
+
+<style>
+    .shadow-inner { box-shadow: inset 0 2px 10px rgba(0,0,0,0.05); }
+    .table-hover tbody tr:hover { background-color: rgba(0,0,0,0.02); }
+</style>
 {% endblock %}

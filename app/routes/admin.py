@@ -5,9 +5,12 @@ from PIL import Image
 from flask import Blueprint, render_template, url_for, flash, redirect, request, current_app, abort, send_file
 from flask_login import login_required, current_user
 from app import db
-from app.models import Product, Order, Category, User, Coupon, StockLog
+from app.models import CustomOrder, Product, Order, Category, User, Coupon, StockLog
 from app.forms import ProductForm, CouponForm
 import pandas as pd
+from datetime import datetime, timedelta, date
+from sqlalchemy import func
+import json
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -46,19 +49,36 @@ def save_picture(form_picture):
 @admin_bp.route('/')
 @admin_required
 def dashboard():
-    # Muestra productos y órdenes recientes
+    # 1. Datos generales
     products = Product.query.all()
-    
-    # órdenes ordenadas por fecha (más nuevas primero)
     orders = Order.query.order_by(Order.date_ordered.desc()).all()
-    
-    # envia las categorías para que la tarjeta de "Gestión Rápida" funcione
     all_categories = Category.query.all()
     
+    # 2. CÁLCULO PARA EL GRÁFICO
+    dates = []
+    sales_values = []
+    
+    today = date.today()
+    
+    for i in range(6, -1, -1):
+        target_date = today - timedelta(days=i)
+        dates.append(target_date.strftime('%d/%m')) 
+
+        # Traemos las órdenes de ese día.
+        day_orders = Order.query.filter(func.date(Order.date_ordered) == target_date)\
+                                .filter(Order.status != 'Cancelado').all()
+        
+        # Sumamos usando Python
+        daily_total = sum(order.total_price for order in day_orders)
+        
+        sales_values.append(daily_total)
+
     return render_template('admin/dashboard.html', 
                            products=products, 
                            orders=orders, 
-                           all_categories=all_categories) # <--- Agregado aquí
+                           all_categories=all_categories,
+                           chart_dates=json.dumps(dates),
+                           chart_values=json.dumps(sales_values))
 
 @admin_bp.route('/product/new', methods=['GET', 'POST'])
 @admin_required
@@ -266,3 +286,14 @@ def export_orders():
                      download_name="Reporte_Ventas_Faigoty.xlsx", 
                      as_attachment=True, 
                      mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+# RUTA PARA VER SOLICITUDES PERSONALIZADAS
+@admin_bp.route('/custom-orders')
+@login_required
+def custom_orders():
+    if not current_user.is_admin:
+        abort(403)
+    
+    # Traemos todas las solicitudes personalizadas
+    requests = CustomOrder.query.order_by(CustomOrder.date_requested.desc()).all()
+    return render_template('admin/custom_orders.html', requests=requests)

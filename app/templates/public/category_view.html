@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('public.home') }}">Inicio</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold">{{ category.name }}</h1>
+        
+        <form class="d-flex align-items-center" method="GET">
+            <input type="hidden" name="category_id" value="{{ category.id }}">
+            <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="newest" {% if sort_option == 'newest' %}selected{% endif %}>✨ Más Recientes</option>
+                <option value="price_asc" {% if sort_option == 'price_asc' %}selected{% endif %}>💲 Precio: Bajo a Alto</option>
+                <option value="price_desc" {% if sort_option == 'price_desc' %}selected{% endif %}>💎 Precio: Alto a Bajo</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        {% for product in products %}
+            {% include 'public/includes/product_card.html' %}
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <h3 class="text-muted">No hay productos en esta categoría aún.</h3>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if pagination.pages > 1 %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% for page_num in pagination.iter_pages() %}
+                {% if page_num %}
+                    <li class="page-item {% if pagination.page == page_num %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('public.home', category_id=category.id, page=page_num, sort=sort_option) }}">{{ page_num }}</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

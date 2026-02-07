@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Inicio{% endblock %}
+
 {% block content %}
 
 <div id="carouselExampleIndicators" class="carousel slide mb-5 shadow rounded overflow-hidden" data-bs-ride="carousel">
@@ -41,143 +42,133 @@
     </button>
 </div>
 
-<div class="row">
-    <div class="col-md-12 text-center mb-4">
-        <h1>Catálogo de Productos</h1>
-        <p class="text-muted">Encuentra lo que buscas</p>
-    </div>
-</div>
+<div class="container py-4">
 
-<div class="row mb-4 align-items-center bg-light p-3 rounded shadow-sm mx-1">
-    <div class="col-md-6">
-        {% if pagination %}
-            <span class="text-muted">
-                Mostrando <strong>{{ products|length }}</strong> productos 
-                (Página {{ pagination.page }} de {{ pagination.pages }})
-            </span>
-        {% else %}
-            <span class="text-muted">Resultados de búsqueda</span>
-        {% endif %}
-    </div>
-    
-    <div class="col-md-6 d-flex justify-content-md-end mt-2 mt-md-0">
-        <form class="d-flex align-items-center" method="GET" action="{{ url_for('public.home') }}">
-            {% if request.args.get('category_id') %}
-                <input type="hidden" name="category_id" value="{{ request.args.get('category_id') }}">
-            {% endif %}
-
-            <label class="me-2 text-muted small" for="sort">Ordenar por:</label>
-            <select name="sort" id="sort" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
-                <option value="newest" {% if sort_option == 'newest' %}selected{% endif %}>✨ Más Recientes</option>
-                <option value="price_asc" {% if sort_option == 'price_asc' %}selected{% endif %}>💲 Precio: Bajo a Alto</option>
-                <option value="price_desc" {% if sort_option == 'price_desc' %}selected{% endif %}>💎 Precio: Alto a Bajo</option>
-            </select>
-        </form>
-    </div>
-</div>
-
-<div class="row">
-    {% for product in products %}
-    <div class="col-md-4 mb-4">
-        <div class="card h-100 shadow-sm border-0">
-            <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="card-img-top" alt="{{ product.name }}" style="height: 250px; object-fit: cover;">
-            
-            <div class="card-body d-flex flex-column">
-                <div class="mb-2">
-                    {% if product.category %}
-                        <span class="badge bg-light text-dark border fw-normal">
-                            {{ product.category.name }}
-                        </span>
-                    {% endif %}
-                </div>
-
-                <h5 class="card-title">{{ product.name }}</h5>
-                <p class="card-text text-truncate text-muted">{{ product.description }}</p>
-                
-                <div class="mt-auto">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="text-primary fw-bold mb-0">${{ product.price }}</h4>
-                        
-                        {% if current_user.is_authenticated %}
-                            <a href="{{ url_for('public.toggle_favorite', product_id=product.id) }}" class="text-decoration-none" title="Favoritos">
-                                {% if product in current_user.favorites %}
-                                    <i class="bi bi-heart-fill text-danger fs-4"></i>
-                                {% else %}
-                                    <i class="bi bi-heart text-danger fs-4"></i>
-                                {% endif %}
-                            </a>
-                        {% endif %}
-                    </div>
-                    
-                    {% if product.is_available %}
-                        <p class="text-success small mb-2">
-                            <i class="bi bi-check-circle-fill"></i> Disponible ({{ product.stock }})
-                        </p>
-
-                        <form action="{{ url_for('public.add_to_cart', product_id=product.id) }}" method="POST" class="d-flex gap-2">
-                            <input type="number" name="quantity" class="form-control" value="1" min="1" max="{{ product.stock }}" style="width: 70px;">
-                            <button type="submit" class="btn btn-dark w-100">
-                                <i class="bi bi-cart-plus"></i> Agregar
-                            </button>
-                        </form>
-                    {% else %}
-                        <div class="alert alert-danger text-center p-2 mb-0">
-                            Agotado
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold border-start border-4 border-primary ps-3">🔥 Novedades</h2>
+        </div>
+        
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            {% for product in new_arrivals %}
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0 product-card-hover">
+                        <div class="position-absolute top-0 start-0 p-2" style="z-index: 2;">
+                            {% if product.category %}
+                                <span class="badge bg-light text-dark shadow-sm">{{ product.category.name }}</span>
+                            {% endif %}
                         </div>
-                    {% endif %}
+
+                        <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" 
+                             class="card-img-top" alt="{{ product.name }}" 
+                             style="height: 200px; object-fit: cover;">
+                        
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fs-6 fw-bold text-truncate">{{ product.name }}</h5>
+                            <p class="card-text text-muted small text-truncate">{{ product.description }}</p>
+                            
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <span class="fs-5 fw-bold text-primary">${{ product.price }}</span>
+                                
+                                {% if product.stock > 0 %}
+                                    <form action="{{ url_for('public.add_to_cart', product_id=product.id) }}" method="POST" style="z-index: 5; position: relative;">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="btn btn-primary btn-sm rounded-circle shadow-sm" title="Agregar al carrito">
+                                            <i class="bi bi-cart-plus"></i>
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="badge bg-danger">Agotado</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="stretched-link"></a>
+                    </div>
                 </div>
-            </div>
-            
-            <div class="card-footer bg-white border-top-0 pb-3">
-                <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="btn btn-outline-secondary w-100 btn-sm">Ver Detalles</a>
-            </div>
-        </div>
-    </div>
-    {% else %}
-    <div class="col-12 text-center py-5">
-        <div class="alert alert-light border shadow-sm">
-            <h1 class="display-4 text-muted mb-3">😕</h1>
-            <h4>No encontramos productos aquí.</h4>
-            <p class="text-muted">Intenta seleccionar otra categoría o "Ver Todo".</p>
-            <a href="{{ url_for('public.home') }}" class="btn btn-primary mt-2">Ver Todo el Catálogo</a>
-        </div>
-    </div>
-    {% endfor %}
-</div>
-
-{% if pagination %}
-<nav aria-label="Navegación de páginas" class="mt-4 mb-5">
-    <ul class="pagination justify-content-center">
-        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
-            <a class="page-link" href="{{ url_for('public.home', page=pagination.prev_num, category_id=request.args.get('category_id'), sort=sort_option) }}">
-                <span aria-hidden="true">&laquo;</span>
-            </a>
-        </li>
-
-        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
-            {% if page_num %}
-                {% if pagination.page == page_num %}
-                    <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
-                {% else %}
-                    <li class="page-item">
-                        <a class="page-link" href="{{ url_for('public.home', page=page_num, category_id=request.args.get('category_id'), sort=sort_option) }}">{{ page_num }}</a>
-                    </li>
-                {% endif %}
             {% else %}
-                <li class="page-item disabled"><span class="page-link">...</span></li>
-            {% endif %}
-        {% endfor %}
+                <div class="col-12"><p class="text-muted">Aún no hay productos nuevos.</p></div>
+            {% endfor %}
+        </div>
+    </section>
 
-        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
-            <a class="page-link" href="{{ url_for('public.home', page=pagination.next_num, category_id=request.args.get('category_id'), sort=sort_option) }}">
-                <span aria-hidden="true">&raquo;</span>
+    {% if recommended %}
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h2 class="fw-bold border-start border-4 border-success ps-3">🎯 Porque buscaste "{{ last_search }}"</h2>
+            </div>
+        </div>
+        
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            {% for product in recommended %}
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0 product-card-hover">
+                        <div class="position-absolute top-0 start-0 p-2" style="z-index: 2;">
+                            {% if product.category %}
+                                <span class="badge bg-light text-dark shadow-sm">{{ product.category.name }}</span>
+                            {% endif %}
+                        </div>
+                        <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fs-6 fw-bold text-truncate">{{ product.name }}</h5>
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <span class="fs-5 fw-bold text-primary">${{ product.price }}</span>
+                                {% if product.stock > 0 %}
+                                    <form action="{{ url_for('public.add_to_cart', product_id=product.id) }}" method="POST" style="z-index: 5; position: relative;">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="btn btn-primary btn-sm rounded-circle shadow-sm"><i class="bi bi-cart-plus"></i></button>
+                                    </form>
+                                {% else %}
+                                    <span class="badge bg-danger">Agotado</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="stretched-link"></a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% for block in category_blocks %}
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold border-start border-4 border-dark ps-3">{{ block.category.name }}</h2>
+            <a href="{{ url_for('public.home', category_id=block.category.id) }}" class="btn btn-outline-dark btn-sm rounded-pill">
+                Ver más {{ block.category.name }} <i class="bi bi-arrow-right"></i>
             </a>
-        </li>
-    </ul>
-    <div class="text-center text-muted small">
-        Página {{ pagination.page }} de {{ pagination.pages }}
-    </div>
-</nav>
-{% endif %}
+        </div>
+        
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            {% for product in block.products %}
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0 product-card-hover">
+                        <div class="position-absolute top-0 start-0 p-2" style="z-index: 2;">
+                            <span class="badge bg-light text-dark shadow-sm">{{ block.category.name }}</span>
+                        </div>
+                        <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fs-6 fw-bold text-truncate">{{ product.name }}</h5>
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <span class="fs-5 fw-bold text-primary">${{ product.price }}</span>
+                                {% if product.stock > 0 %}
+                                    <form action="{{ url_for('public.add_to_cart', product_id=product.id) }}" method="POST" style="z-index: 5; position: relative;">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="btn btn-primary btn-sm rounded-circle shadow-sm"><i class="bi bi-cart-plus"></i></button>
+                                    </form>
+                                {% else %}
+                                    <span class="badge bg-danger">Agotado</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="stretched-link"></a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
 
+</div>
 {% endblock %}

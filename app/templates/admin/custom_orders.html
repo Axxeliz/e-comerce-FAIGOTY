@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Solicitudes de Diseño - Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>✨ Solicitudes de Diseño</h1>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Panel Admin
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Materiales</th>
+                            <th>Referencia</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                        <tr>
+                            <td class="small">{{ req.date_requested.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td class="text-start">
+                                <div class="fw-bold">{{ req.customer_name }}</div>
+                                <div class="small text-muted">{{ req.customer_email }}</div>
+                            </td>
+                            <td>
+                                {% if req.material_stainless_steel %}
+                                    <span class="badge bg-secondary" title="Acero Inoxidable">Acero</span>
+                                {% endif %}
+                                {% if req.has_natural_stones %}
+                                    <span class="badge bg-info text-dark" title="Piedras Naturales">Piedras</span>
+                                {% endif %}
+                                {% if req.has_pearls %}
+                                    <span class="badge bg-light text-dark border" title="Perlas">Perlas</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if req.reference_image %}
+                                <a href="{{ url_for('static', filename='custom_requests/' + req.reference_image) }}" target="_blank">
+                                    <img src="{{ url_for('static', filename='custom_requests/' + req.reference_image) }}" 
+                                         class="rounded shadow-sm" width="50" height="50" style="object-fit: cover; cursor: zoom-in;">
+                                </a>
+                                {% else %}
+                                <i class="bi bi-image text-muted fs-4" title="Sin imagen"></i>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {% if req.status == 'Pendiente' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                    {{ req.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="https://wa.me/{{ req.customer_phone }}?text=Hola%20{{ req.customer_name }},%20te%20contacto%20de%20Faigothy%20sobre%20tu%20solicitud%20de%20diseño..." 
+                                       target="_blank" class="btn btn-success" title="Contactar por WhatsApp">
+                                        <i class="bi bi-whatsapp"></i>
+                                    </a>
+                                    <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#modalDetails{{ req.id }}">
+                                        <i class="bi bi-info-circle"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <div class="modal fade" id="modalDetails{{ req.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-dark text-white">
+                                        <h5 class="modal-title">Detalle de la Idea</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p class="fw-bold mb-1">Descripción del cliente:</p>
+                                        <div class="p-3 bg-light rounded italic">
+                                            "{{ req.details }}"
+                                        </div>
+                                        <hr>
+                                        <p class="small text-muted mb-0"><strong>WhatsApp:</strong> {{ req.customer_phone }}</p>
+                                        <p class="small text-muted"><strong>Email:</strong> {{ req.customer_email }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="py-5 text-muted">Aún no hay solicitudes de diseños personalizados.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
