@@ -108,10 +108,24 @@ class Review(db.Model):
 
     author = db.relationship('User', backref=db.backref('reviews', lazy=True))
 
-    # CUPONES
+    # 7. MODELO DE CUPÓN
 class Coupon(db.Model):
     __tablename__ = 'coupons'
     id = db.Column(db.Integer, primary_key=True)
     code = db.Column(db.String(20), unique=True, nullable=False) # El código ej: "VERANO10"
     discount = db.Column(db.Integer, nullable=False)             # El porcentaje ej: 10 (10%)
     active = db.Column(db.Boolean, default=True)
+
+# 8. MODELO DE LOG DE STOCKS
+class StockLog(db.Model):
+    __tablename__ = 'stock_logs'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    date = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    change = db.Column(db.Integer, nullable=False)   # Ej: -1, +10, -5
+    reason = db.Column(db.String(100), nullable=False) # Ej: "Venta Orden #4", "Ajuste Admin"
+    
+    product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
+    
+    # Relación: Para poder hacer product.logs
+    product = db.relationship('Product', backref=db.backref('logs', lazy=True, order_by="desc(StockLog.date)"))

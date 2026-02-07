@@ -4,7 +4,7 @@ from PIL import Image
 from flask import Blueprint, render_template, url_for, flash, redirect, request, current_app, abort
 from flask_login import login_required, current_user
 from app import db
-from app.models import Product, Order, Category, User, Coupon
+from app.models import Product, Order, Category, User, Coupon, StockLog
 from app.forms import ProductForm, CouponForm
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
@@ -91,20 +91,32 @@ def edit_product(product_id):
     product = Product.query.get_or_404(product_id)
     form = ProductForm()
     
-    # LLENAMOS LA LISTA TAMBIÉN AQUÍ
     form.category.choices = [(c.id, c.name) for c in Category.query.all()]
+    
+    # 1. GUARDAMOS EL STOCK ANTES DEL CAMBIO
+    old_stock = product.stock 
     
     if form.validate_on_submit():
         product.name = form.name.data
         product.price = form.price.data
-        product.stock = form.stock.data
+        product.stock = form.stock.data 
         product.description = form.description.data
         product.category_id = form.category.data 
         
         if form.image.data:
             picture_file = save_picture(form.image.data)
             product.image_file = picture_file
-            
+        
+        # 2. DETECTAR CAMBIO DE STOCK Y GUARDAR LOG
+        if product.stock != old_stock:
+            diff = product.stock - old_stock 
+            log = StockLog(
+                product=product,
+                change=diff,
+                reason="Ajuste Manual Admin"
+            )
+            db.session.add(log)
+
         db.session.commit()
         flash('Producto actualizado.', 'success')
         return redirect(url_for('admin.dashboard'))
@@ -116,8 +128,12 @@ def edit_product(product_id):
         form.description.data = product.description
         form.category.data = product.category_id
         
-    return render_template('admin/product_form.html', title='Editar Producto', form=form, legend='Editar Producto', product=product)
-
+    # Pasa 'product' a la plantilla para mostrar los logs
+    return render_template('admin/product_form.html', 
+                           title='Editar Producto', 
+                           form=form, 
+                           legend='Editar Producto', 
+                           product=product)
 @admin_bp.route('/product/<int:product_id>/delete', methods=['POST'])
 @admin_required
 def delete_product(product_id):

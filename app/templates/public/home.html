@@ -9,6 +9,35 @@
     </div>
 </div>
 
+<div class="row mb-4 align-items-center bg-light p-3 rounded shadow-sm mx-1">
+    <div class="col-md-6">
+        {% if pagination %}
+            <span class="text-muted">
+                Mostrando <strong>{{ products|length }}</strong> productos 
+                (Página {{ pagination.page }} de {{ pagination.pages }})
+            </span>
+        {% else %}
+            <span class="text-muted">Resultados de búsqueda</span>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-6 d-flex justify-content-md-end mt-2 mt-md-0">
+        <form class="d-flex align-items-center" method="GET" action="{{ url_for('public.home') }}">
+            
+            {% if request.args.get('category_id') %}
+                <input type="hidden" name="category_id" value="{{ request.args.get('category_id') }}">
+            {% endif %}
+
+            <label class="me-2 text-muted small" for="sort">Ordenar por:</label>
+            <select name="sort" id="sort" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                <option value="newest" {% if sort_option == 'newest' %}selected{% endif %}> Más Recientes</option>
+                <option value="price_asc" {% if sort_option == 'price_asc' %}selected{% endif %}> Precio: Bajo a Alto</option>
+                <option value="price_desc" {% if sort_option == 'price_desc' %}selected{% endif %}> Precio: Alto a Bajo</option>
+            </select>
+        </form>
+    </div>
+</div>
+
 <div class="row">
     {% for product in products %}
     <div class="col-md-4 mb-4">
@@ -85,7 +114,7 @@
     <ul class="pagination justify-content-center">
         
         <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
-            <a class="page-link" href="{{ url_for('public.home', page=pagination.prev_num, category_id=request.args.get('category_id')) }}" aria-label="Anterior">
+            <a class="page-link" href="{{ url_for('public.home', page=pagination.prev_num, category_id=request.args.get('category_id'), sort=sort_option) }}" aria-label="Anterior">
                 <span aria-hidden="true">&laquo;</span>
             </a>
         </li>
@@ -98,7 +127,7 @@
                     </li>
                 {% else %}
                     <li class="page-item">
-                        <a class="page-link" href="{{ url_for('public.home', page=page_num, category_id=request.args.get('category_id')) }}">{{ page_num }}</a>
+                        <a class="page-link" href="{{ url_for('public.home', page=page_num, category_id=request.args.get('category_id'), sort=sort_option) }}">{{ page_num }}</a>
                     </li>
                 {% endif %}
             {% else %}
@@ -107,7 +136,7 @@
         {% endfor %}
 
         <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
-            <a class="page-link" href="{{ url_for('public.home', page=pagination.next_num, category_id=request.args.get('category_id')) }}" aria-label="Siguiente">
+            <a class="page-link" href="{{ url_for('public.home', page=pagination.next_num, category_id=request.args.get('category_id'), sort=sort_option) }}" aria-label="Siguiente">
                 <span aria-hidden="true">&raquo;</span>
             </a>
         </li>

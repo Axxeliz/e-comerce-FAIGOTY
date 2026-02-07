@@ -1,13 +1,14 @@
 from flask import Blueprint, current_app, render_template, request, session, redirect, url_for, flash, abort
 from flask_login import login_required, current_user
-from app.models import Product, Order, OrderItem, Review, Coupon 
-from app import db
+from app.models import Product, Order, OrderItem, Review, Coupon, StockLog
+from app import db, mail
 from app.forms import UpdateAccountForm, ReviewForm
 from PIL import Image
 import secrets
 import os
 import unicodedata
 from sqlalchemy.sql.expression import func
+from flask_mail import Message 
 
 public_bp = Blueprint('public', __name__)
 
@@ -70,25 +71,37 @@ def home():
     if category_id:
         query = query.filter_by(category_id=category_id)
     
-    # 2. Filtro por Búsqueda (Texto)
+    # 2. Búsqueda (Texto)
     search_query = request.args.get('q')
     if search_query:
+        # Si hay búsqueda, priorizamos la relevancia sobre el ordenamiento SQL
         all_products = query.all()
         clean_search = normalize_text(search_query)
         products = [
             p for p in all_products 
             if clean_search in normalize_text(p.name) or clean_search in normalize_text(p.description)
         ]
-        return render_template('public/home.html', products=products, pagination=None)
+        return render_template('public/home.html', products=products, pagination=None, sort_option=None)
     
-    # 3. Paginación
+    # 3. ORDENAMIENTO 
+    sort_option = request.args.get('sort', 'newest') # Por defecto: 'newest'
+    
+    if sort_option == 'price_asc':
+        query = query.order_by(Product.price.asc())       
+    elif sort_option == 'price_desc':
+        query = query.order_by(Product.price.desc())     
+    else:
+        query = query.order_by(Product.id.desc())         
+
+    # 4. Paginación
     page = request.args.get('page', 1, type=int)
     per_page = 6 
     products_pagination = query.paginate(page=page, per_page=per_page)
     
     return render_template('public/home.html', 
                            products=products_pagination.items, 
-                           pagination=products_pagination)
+                           pagination=products_pagination,
+                           sort_option=sort_option) 
 
 # DETALLE PRODUCTO 
 @public_bp.route('/product/<int:product_id>', methods=['GET', 'POST'])
@@ -238,8 +251,7 @@ def remove_from_cart(product_id):
         
     return redirect(url_for('public.view_cart'))
 
-# CHECKOUT
-
+# CHECKOUT COMPLETO (STOCK LOGS + EMAIL)
 @public_bp.route('/checkout', methods=['GET', 'POST'])
 @login_required
 def checkout():
@@ -271,13 +283,23 @@ def checkout():
     db.session.commit()
     
     try:
+        # Procesar items y stock
         for p_id, quantity in cart_session.items():
             product = Product.query.get(p_id)
             
             if product.stock < quantity:
                 raise Exception(f"Stock insuficiente para {product.name}")
             
+            # 1. Resta el stock
             product.stock -= quantity
+            
+            # 2. GUARDA EL LOG DE MOVIMIENTO
+            log = StockLog(
+                product=product,
+                change=-quantity, 
+                reason=f"Venta Orden #{order.id}"
+            )
+            db.session.add(log)
             
             order_item = OrderItem(
                 order_id=order.id,
@@ -287,12 +309,37 @@ def checkout():
             )
             db.session.add(order_item)
             
-        db.session.commit()
+        db.session.commit() # Guardamos items y logs en DB
+
+        # ENVÍO DE CORREO
+        try:
+            msg = Message(f'Pedido Confirmado - #{order.id}',
+                          sender=os.getenv('MAIL_USERNAME'),
+                          recipients=[current_user.email])
+            
+            msg.body = f"""Hola {current_user.name},
+            
+¡Gracias por tu compra en FAIGOTY! 
+Hemos recibido tu pedido correctamente.
+
+ID de Orden: #{order.id}
+Total: ${order.total_price}
+
+Pronto recibirás noticias sobre el envío.
+
+Atentamente,
+El equipo de FAIGOTY
+"""
+            mail.send(msg)
+        except Exception as e:
+            print(f"Error enviando correo: {e}")
+        
+        # Limpieza final
         session.pop('cart', None)
         session.pop('coupon_code', None)
         session.pop('coupon_discount', None)
         
-        flash('¡Compra exitosa! Gracias por tu pedido.', 'success')
+        flash('¡Compra exitosa! Te hemos enviado un correo de confirmación.', 'success')
         return redirect(url_for('public.home'))
         
     except Exception as e:
