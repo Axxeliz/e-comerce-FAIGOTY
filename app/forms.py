@@ -83,3 +83,20 @@ class CouponForm(FlaskForm):
     code = StringField('Código del Cupón', validators=[DataRequired(), Length(min=3, max=20)])
     discount = IntegerField('Porcentaje de Descuento (%)', validators=[DataRequired()])
     submit = SubmitField('Crear Cupón')
+
+# SOLICITAR RECUPERACIÓN (Solo Email)
+class RequestResetForm(FlaskForm):
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    submit = SubmitField('Solicitar cambio de contraseña')
+
+    def validate_email(self, email):
+        user = User.query.filter_by(email=email.data).first()
+        if user is None:
+            raise ValidationError('No existe una cuenta con ese email. Debes registrarte primero.')
+
+# CAMBIAR LA CONTRASEÑA (Password nuevo)
+class ResetPasswordForm(FlaskForm):
+    password = PasswordField('Nueva Contraseña', validators=[DataRequired()])
+    confirm_password = PasswordField('Confirmar Contraseña',
+                                     validators=[DataRequired(), EqualTo('password')])
+    submit = SubmitField('Restablecer Contraseña')

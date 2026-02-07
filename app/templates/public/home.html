@@ -2,6 +2,45 @@
 {% block title %}Inicio{% endblock %}
 {% block content %}
 
+<div id="carouselExampleIndicators" class="carousel slide mb-5 shadow rounded overflow-hidden" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2" aria-label="Slide 3"></button>
+    </div>
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="https://placehold.co/1200x400/212529/FFF?text=Bienvenido+a+FAIGOTY&font=roboto" class="d-block w-100" alt="Bienvenida" style="height: 400px; object-fit: cover;">
+            <div class="carousel-caption d-none d-md-block">
+                <h2 class="fw-bold">La Mejor Tecnología</h2>
+                <p class="fs-5">Encuentra los componentes que necesitas para tu PC.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="https://placehold.co/1200x400/0d6efd/FFF?text=Ofertas+Especiales&font=roboto" class="d-block w-100" alt="Ofertas" style="height: 400px; object-fit: cover;">
+            <div class="carousel-caption d-none d-md-block">
+                <h2 class="fw-bold">¡Grandes Descuentos!</h2>
+                <p class="fs-5">Usa nuestros cupones y ahorra en tu próxima compra.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="https://placehold.co/1200x400/198754/FFF?text=Envios+a+Todo+el+Pais&font=roboto" class="d-block w-100" alt="Envíos" style="height: 400px; object-fit: cover;">
+            <div class="carousel-caption d-none d-md-block">
+                <h2 class="fw-bold">Envíos Rápidos</h2>
+                <p class="fs-5">Recibe tu pedido en la puerta de tu casa.</p>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Anterior</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Siguiente</span>
+    </button>
+</div>
+
 <div class="row">
     <div class="col-md-12 text-center mb-4">
         <h1>Catálogo de Productos</h1>
@@ -23,16 +62,15 @@
     
     <div class="col-md-6 d-flex justify-content-md-end mt-2 mt-md-0">
         <form class="d-flex align-items-center" method="GET" action="{{ url_for('public.home') }}">
-            
             {% if request.args.get('category_id') %}
                 <input type="hidden" name="category_id" value="{{ request.args.get('category_id') }}">
             {% endif %}
 
             <label class="me-2 text-muted small" for="sort">Ordenar por:</label>
             <select name="sort" id="sort" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
-                <option value="newest" {% if sort_option == 'newest' %}selected{% endif %}> Más Recientes</option>
-                <option value="price_asc" {% if sort_option == 'price_asc' %}selected{% endif %}> Precio: Bajo a Alto</option>
-                <option value="price_desc" {% if sort_option == 'price_desc' %}selected{% endif %}> Precio: Alto a Bajo</option>
+                <option value="newest" {% if sort_option == 'newest' %}selected{% endif %}>✨ Más Recientes</option>
+                <option value="price_asc" {% if sort_option == 'price_asc' %}selected{% endif %}>💲 Precio: Bajo a Alto</option>
+                <option value="price_desc" {% if sort_option == 'price_desc' %}selected{% endif %}>💎 Precio: Alto a Bajo</option>
             </select>
         </form>
     </div>
@@ -45,7 +83,6 @@
             <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="card-img-top" alt="{{ product.name }}" style="height: 250px; object-fit: cover;">
             
             <div class="card-body d-flex flex-column">
-                
                 <div class="mb-2">
                     {% if product.category %}
                         <span class="badge bg-light text-dark border fw-normal">
@@ -83,7 +120,6 @@
                                 <i class="bi bi-cart-plus"></i> Agregar
                             </button>
                         </form>
-
                     {% else %}
                         <div class="alert alert-danger text-center p-2 mb-0">
                             Agotado
@@ -112,9 +148,8 @@
 {% if pagination %}
 <nav aria-label="Navegación de páginas" class="mt-4 mb-5">
     <ul class="pagination justify-content-center">
-        
         <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
-            <a class="page-link" href="{{ url_for('public.home', page=pagination.prev_num, category_id=request.args.get('category_id'), sort=sort_option) }}" aria-label="Anterior">
+            <a class="page-link" href="{{ url_for('public.home', page=pagination.prev_num, category_id=request.args.get('category_id'), sort=sort_option) }}">
                 <span aria-hidden="true">&laquo;</span>
             </a>
         </li>
@@ -122,9 +157,7 @@
         {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
             {% if page_num %}
                 {% if pagination.page == page_num %}
-                    <li class="page-item active">
-                        <span class="page-link">{{ page_num }}</span>
-                    </li>
+                    <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
                 {% else %}
                     <li class="page-item">
                         <a class="page-link" href="{{ url_for('public.home', page=page_num, category_id=request.args.get('category_id'), sort=sort_option) }}">{{ page_num }}</a>
@@ -136,11 +169,10 @@
         {% endfor %}
 
         <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
-            <a class="page-link" href="{{ url_for('public.home', page=pagination.next_num, category_id=request.args.get('category_id'), sort=sort_option) }}" aria-label="Siguiente">
+            <a class="page-link" href="{{ url_for('public.home', page=pagination.next_num, category_id=request.args.get('category_id'), sort=sort_option) }}">
                 <span aria-hidden="true">&raquo;</span>
             </a>
         </li>
-        
     </ul>
     <div class="text-center text-muted small">
         Página {{ pagination.page }} de {{ pagination.pages }}

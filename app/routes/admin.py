@@ -1,11 +1,13 @@
+import io
 import os
 import secrets
 from PIL import Image
-from flask import Blueprint, render_template, url_for, flash, redirect, request, current_app, abort
+from flask import Blueprint, render_template, url_for, flash, redirect, request, current_app, abort, send_file
 from flask_login import login_required, current_user
 from app import db
 from app.models import Product, Order, Category, User, Coupon, StockLog
 from app.forms import ProductForm, CouponForm
+import pandas as pd
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -224,3 +226,43 @@ def delete_coupon(coupon_id):
     db.session.commit()
     flash('Cupón eliminado.', 'success')
     return redirect(url_for('admin.manage_coupons'))
+
+@admin_bp.route('/export/orders')
+@admin_required
+def export_orders():
+    # 1. Obtener todas las órdenes
+    orders = Order.query.order_by(Order.date_ordered.desc()).all()
+    # 2. Convertir los datos a una lista de diccionarios
+    data = []
+    for order in orders:
+        # Calculamos el subtotal real (Total + Descuento)
+        discount = order.discount_amount or 0
+        total = order.total_price
+        
+        data.append({
+            'ID Orden': order.id,
+            'Fecha': order.date_ordered.strftime('%Y-%m-%d %H:%M'),
+            'Cliente': order.user.name,
+            'Email': order.user.email,
+            'Estado': order.status,
+            'Cupón Usado': order.coupon_code or 'N/A',
+            'Descuento ($)': discount,
+            'Total Cobrado ($)': total,
+            'Items': len(order.items) # Cantidad de productos distintos
+        })
+    
+    # 3. Crear un DataFrame de Pandas (Es como una tabla en memoria)
+    df = pd.DataFrame(data)
+    # 4. Guardar en un archivo en memoria (Buffer) para no llenar el disco duro
+    output = io.BytesIO()
+    # Escribimos el Excel usando el motor 'openpyxl'
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name='Ventas')
+        
+    output.seek(0) 
+    
+    # 5. Enviar el archivo al navegador
+    return send_file(output, 
+                     download_name="Reporte_Ventas_Faigoty.xlsx", 
+                     as_attachment=True, 
+                     mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")

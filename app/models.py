@@ -1,6 +1,8 @@
 from datetime import datetime
 from flask_login import UserMixin
 from . import db
+from flask import current_app
+from itsdangerous import URLSafeTimedSerializer as Serializer # Para crear tokens seguros
 
 # Tabla intermedia para Favoritos (Muchos a Muchos)
 favorites = db.Table('favorites',
@@ -33,6 +35,22 @@ class User(UserMixin, db.Model):
     is_admin = db.Column(db.Boolean, default=False)
     favorites = db.relationship('Product', secondary=favorites, lazy='subquery',
                                 backref=db.backref('favorited_by', lazy=True))
+    
+    # MÉTODOS PARA RECUPERAR CONTRASEÑA
+    def get_reset_token(self):
+        # Crea un token que expira (por defecto usaremos el tiempo al verificar)
+        s = Serializer(current_app.config['SECRET_KEY'])
+        return s.dumps({'user_id': self.id}, salt='password-reset')
+
+    @staticmethod
+    def verify_reset_token(token, expires_sec=1800):
+        # 1800 segundos = 30 minutos
+        s = Serializer(current_app.config['SECRET_KEY'])
+        try:
+            user_id = s.loads(token, salt='password-reset', max_age=expires_sec)['user_id']
+        except:
+            return None # Token inválido o expirado
+        return User.query.get(user_id)
 
 # 3. MODELO DE PRODUCTO
 class Product(db.Model):

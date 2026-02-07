@@ -48,6 +48,15 @@
                     <div class="d-grid gap-2">
                         {{ form.submit(class="btn btn-primary btn-lg") }}
                     </div>
+
+                    <div class="text-center mt-3">
+                        <small>
+                            <a href="{{ url_for('auth.reset_request') }}" class="text-muted text-decoration-none">
+                                ¿Olvidaste tu contraseña?
+                            </a>
+                        </small>
+                    </div>
+
                 </form>
             </div>
             

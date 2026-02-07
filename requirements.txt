@@ -6,4 +6,5 @@ Flask-WTF
 email-validator
 python-dotenv
 Pillow
-install Flask-Mail
+Flask-Mail
+pandas openpyxl
