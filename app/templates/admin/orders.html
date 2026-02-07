@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Pedidos{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>📦 Gestión de Pedidos</h1>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Volver al Dashboard
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th>Estado Actual</th>
+                            <th>Acciones (Cambiar Estado)</th>
+                            <th>Detalles</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td><strong>#{{ order.id }}</strong></td>
+                            <td>
+                                <div>{{ order.user.name }}</div>
+                                <small class="text-muted">{{ order.user.email }}</small>
+                            </td>
+                            <td>{{ order.date_ordered.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td class="fw-bold">${{ order.total_price }}</td>
+                            <td>
+                                {% if order.status == 'Pendiente' %}
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                {% elif order.status == 'Enviado' %}
+                                    <span class="badge bg-primary">Enviado</span>
+                                {% elif order.status == 'Entregado' %}
+                                    <span class="badge bg-success">Entregado</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Cancelado</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    {% if order.status != 'Enviado' and order.status != 'Entregado' %}
+                                    <a href="{{ url_for('admin.update_order_status', order_id=order.id, new_status='Enviado') }}" class="btn btn-outline-primary" title="Marcar como Enviado">
+                                        <i class="bi bi-truck"></i> Enviar
+                                    </a>
+                                    {% endif %}
+                                    
+                                    {% if order.status == 'Enviado' %}
+                                    <a href="{{ url_for('admin.update_order_status', order_id=order.id, new_status='Entregado') }}" class="btn btn-outline-success" title="Marcar como Entregado">
+                                        <i class="bi bi-check-lg"></i> Entregar
+                                    </a>
+                                    {% endif %}
+
+                                    {% if order.status == 'Pendiente' %}
+                                    <a href="{{ url_for('admin.update_order_status', order_id=order.id, new_status='Cancelado') }}" class="btn btn-outline-danger" title="Cancelar Pedido">
+                                        <i class="bi bi-x-lg"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="collapse" data-bs-target="#adminOrder{{ order.id }}">
+                                    Ver Items
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="7" class="p-0 border-0">
+                                <div class="collapse bg-light p-3" id="adminOrder{{ order.id }}">
+                                    <strong>Contenido del pedido:</strong>
+                                    <ul class="list-group list-group-flush mt-2">
+                                        {% for item in order.items %}
+                                        <li class="list-group-item bg-transparent d-flex justify-content-between">
+                                            <span>
+                                                {{ item.product.name }} 
+                                                <span class="text-muted">(ID: {{ item.product.id }})</span>
+                                            </span>
+                                            <span>{{ item.quantity }} x ${{ item.price_at_purchase }}</span>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">No hay pedidos registrados.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

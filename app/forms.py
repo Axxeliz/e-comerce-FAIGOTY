@@ -1,9 +1,11 @@
 from flask_wtf import FlaskForm
-from flask_wtf.file import FileField, FileAllowed # <--- Necesario para subir fotos
-from wtforms import StringField, PasswordField, SubmitField, BooleanField, FloatField, TextAreaField, IntegerField, SelectField # <--- Agregamos SelectField aquí
+from flask_wtf.file import FileField, FileAllowed
+from wtforms import StringField, PasswordField, SubmitField, BooleanField, FloatField, TextAreaField, IntegerField, SelectField 
 from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError
+from flask_login import current_user # <--- IMPORTANTE: Necesario para validar al editar perfil
 from app.models import User
 
+# FORMULARIO DE REGISTRO
 class RegistrationForm(FlaskForm):
     name = StringField('Nombre', validators=[DataRequired(), Length(min=2, max=50)])
     email = StringField('Email', validators=[DataRequired(), Email()])
@@ -12,27 +14,66 @@ class RegistrationForm(FlaskForm):
     confirm_password = PasswordField('Confirmar Contraseña', validators=[DataRequired(), EqualTo('password')])
     submit = SubmitField('Registrarse')
 
-    # Validación personalizada: Verificar que el email no exista ya en la DB
+    # Validación: Verificar que el email no exista ya
     def validate_email(self, email):
         user = User.query.filter_by(email=email.data).first()
         if user:
             raise ValidationError('Ese email ya está registrado. Por favor inicia sesión.')
 
+# FORMULARIO DE LOGIN
 class LoginForm(FlaskForm):
     email = StringField('Email', validators=[DataRequired(), Email()])
     password = PasswordField('Contraseña', validators=[DataRequired()])
-    remember = BooleanField('Recuérdame') # Para mantener la sesión abierta
+    remember = BooleanField('Recuérdame')
     submit = SubmitField('Ingresar')
 
+# FORMULARIO DE ACTUALIZAR PERFIL
+class UpdateAccountForm(FlaskForm):
+    name = StringField('Nombre Completo', validators=[DataRequired(), Length(min=2, max=20)])
+    # Agregamos Email para que puedan corregirlo
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    phone = StringField('Teléfono', validators=[DataRequired()])
+    
+    picture = FileField('Actualizar Foto de Perfil', validators=[
+        FileAllowed(['jpg', 'png', 'jpeg'], '¡Solo imágenes JPG o PNG!')
+    ])
+    
+    submit = SubmitField('Actualizar Perfil')
+
+    # Validación Inteligente:
+    # Solo lanza error si el email existe Y es diferente al que ya tiene el usuario
+    def validate_email(self, email):
+        if email.data != current_user.email:
+            user = User.query.filter_by(email=email.data).first()
+            if user:
+                raise ValidationError('Ese email ya está ocupado por otra cuenta.')
+
+# FORMULARIO DE PRODUCTOS
 class ProductForm(FlaskForm):
     name = StringField('Nombre del Producto', validators=[DataRequired()])
     price = FloatField('Precio', validators=[DataRequired()])
     stock = IntegerField('Stock Inicial', validators=[DataRequired()])
     description = TextAreaField('Descripción', validators=[DataRequired()])
+    
     # Menú desplegable. 'coerce=int' convierte la selección en un número ID
     category = SelectField('Categoría', coerce=int, validators=[DataRequired()])
+    
     image = FileField('Imagen del Producto', validators=[
         FileAllowed(['jpg', 'png', 'jpeg'], 'Solo imágenes JPG o PNG!')
     ])
     
     submit = SubmitField('Guardar Producto')
+
+# FORMULARIO DE RESEÑAS
+class ReviewForm(FlaskForm):
+    rating = SelectField('Calificación', choices=[
+        (5, '⭐⭐⭐⭐⭐ - Excelente'),
+        (4, '⭐⭐⭐⭐ - Muy bueno'),
+        (3, '⭐⭐⭐ - Regular'),
+        (2, '⭐⭐ - Malo'),
+        (1, '⭐ - Terrible')
+    ], coerce=int, validators=[DataRequired()])
+    
+    content = TextAreaField('Tu opinión', validators=[DataRequired(), Length(min=5, max=500)])
+    
+    submit = SubmitField('Publicar Reseña')

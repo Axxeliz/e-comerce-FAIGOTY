@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    
+    <div class="row mb-5">
+        <div class="col-md-6 mb-4">
+            <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="img-fluid rounded shadow" alt="{{ product.name }}" style="width: 100%; max-height: 500px; object-fit: contain;">
+        </div>
+        <div class="col-md-6">
+            <h1 class="display-5 fw-bold">{{ product.name }}</h1>
+            
+            <div class="mb-3">
+                {% if product.category %}
+                    <span class="badge bg-secondary">{{ product.category.name }}</span>
+                {% endif %}
+                <h2 class="text-primary mt-2">${{ product.price }}</h2>
+            </div>
+
+            <p class="lead">{{ product.description }}</p>
+
+            <hr>
+
+            {% if product.is_available %}
+                <p class="text-success fw-bold">
+                    <i class="bi bi-check-circle-fill"></i> En Stock: {{ product.stock }} unidades
+                </p>
+
+                <div class="d-flex gap-2">
+                    <form action="{{ url_for('public.add_to_cart', product_id=product.id) }}" method="POST" class="d-flex gap-2 align-items-center">
+                        <input type="number" name="quantity" class="form-control" value="1" min="1" max="{{ product.stock }}" style="width: 80px;">
+                        <button type="submit" class="btn btn-dark btn-lg">
+                            <i class="bi bi-cart-plus"></i> Agregar al Carrito
+                        </button>
+                    </form>
+
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('public.toggle_favorite', product_id=product.id) }}" class="btn btn-outline-danger btn-lg" title="Añadir a favoritos">
+                            {% if product in current_user.favorites %}
+                                <i class="bi bi-heart-fill"></i>
+                            {% else %}
+                                <i class="bi bi-heart"></i>
+                            {% endif %}
+                        </a>
+                    {% endif %}
+                </div>
+
+            {% else %}
+                <div class="alert alert-danger">
+                    <h4 class="alert-heading">Agotado</h4>
+                    <p>Lo sentimos, este producto no tiene stock por el momento.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <h3 class="mb-4">Opiniones de Clientes ({{ product.reviews|length }})</h3>
+
+            {% for review in product.reviews %}
+                <div class="card mb-3 shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <img src="{{ url_for('static', filename='profile_pics/' + review.author.image_file) }}" class="rounded-circle me-2" width="40" height="40" style="object-fit: cover;">
+                            
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ review.author.name }}</h6>
+                                <small class="text-muted">{{ review.date_posted.strftime('%d-%m-%Y') }}</small>
+                            </div>
+                        </div>
+
+                        <div class="text-warning mb-2">
+                            {% for i in range(1, 6) %}
+                                {% if i <= review.rating %}
+                                    <i class="bi bi-star-fill"></i> 
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <span class="text-dark small ms-2">({{ review.rating }}/5)</span>
+                        </div>
+
+                        <p class="card-text">{{ review.content }}</p>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-light border">
+                    No hay opiniones todavía. ¡Sé el primero en opinar!
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Deja tu opinión</h5>
+                </div>
+                <div class="card-body">
+                    {% if current_user.is_authenticated %}
+                        <form method="POST" action="">
+                            {{ form.hidden_tag() }}
+                            
+                            <div class="mb-3">
+                                {{ form.rating.label(class="form-label") }}
+                                {{ form.rating(class="form-select") }}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.content.label(class="form-label") }}
+                                {{ form.content(class="form-control", rows="4", placeholder="¿Qué te pareció el producto?") }}
+                            </div>
+
+                            <div class="d-grid">
+                                {{ form.submit(class="btn btn-primary") }}
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <p class="text-muted">Debes iniciar sesión para dejar una reseña.</p>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">Ingresar</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if related %}
+    <div class="row mt-5 pt-4 border-top">
+        <div class="col-12">
+            <h3 class="mb-4">También te podría interesar...</h3>
+        </div>
+
+        {% for rel_prod in related %}
+        <div class="col-6 col-md-3 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <a href="{{ url_for('public.product_detail', product_id=rel_prod.id) }}">
+                    <img src="{{ url_for('static', filename='uploads/' + rel_prod.image_file) }}" class="card-img-top" alt="{{ rel_prod.name }}" style="height: 150px; object-fit: cover;">
+                </a>
+                
+                <div class="card-body p-3 d-flex flex-column">
+                    <h6 class="card-title text-truncate">
+                        <a href="{{ url_for('public.product_detail', product_id=rel_prod.id) }}" class="text-decoration-none text-dark">
+                            {{ rel_prod.name }}
+                        </a>
+                    </h6>
+                    
+                    <p class="card-text text-primary fw-bold mb-3">${{ rel_prod.price }}</p>
+                    
+                    <div class="mt-auto d-grid">
+                        <a href="{{ url_for('public.product_detail', product_id=rel_prod.id) }}" class="btn btn-sm btn-outline-secondary">Ver Detalles</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -66,6 +66,15 @@
             </button>
             
             <div class="collapse navbar-collapse" id="navbarRight">
+                
+                <form class="d-flex mx-auto my-2 my-lg-0" role="search" action="{{ url_for('public.home') }}">
+                    <div class="input-group">
+                        <input class="form-control" type="search" name="q" placeholder="Buscar productos..." aria-label="Search" value="{{ request.args.get('q', '') }}">
+                        <button class="btn btn-secondary" type="submit">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
                     
                     <li class="nav-item me-3">
@@ -85,11 +94,13 @@
                         {% endif %}
 
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+                                <img src="{{ url_for('static', filename='profile_pics/' + current_user.image_file) }}" 
+                                     alt="Foto" class="rounded-circle" width="30" height="30" style="object-fit: cover;">
                                 {{ current_user.name }}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="#">Mi Perfil</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('public.profile') }}">Mi Perfil 👤</a></li>
                                 
                                 <li><a class="dropdown-item" href="{{ url_for('public.wishlist') }}">Mis Favoritos ❤️</a></li>
                                 

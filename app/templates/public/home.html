@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-
 {% block title %}Inicio{% endblock %}
-
 {% block content %}
 
 <div class="row">
@@ -81,5 +79,44 @@
     </div>
     {% endfor %}
 </div>
+
+{% if pagination %}
+<nav aria-label="Navegación de páginas" class="mt-4 mb-5">
+    <ul class="pagination justify-content-center">
+        
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('public.home', page=pagination.prev_num, category_id=request.args.get('category_id')) }}" aria-label="Anterior">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+                {% if pagination.page == page_num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('public.home', page=page_num, category_id=request.args.get('category_id')) }}">{{ page_num }}</a>
+                    </li>
+                {% endif %}
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('public.home', page=pagination.next_num, category_id=request.args.get('category_id')) }}" aria-label="Siguiente">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+        
+    </ul>
+    <div class="text-center text-muted small">
+        Página {{ pagination.page }} de {{ pagination.pages }}
+    </div>
+</nav>
+{% endif %}
 
 {% endblock %}

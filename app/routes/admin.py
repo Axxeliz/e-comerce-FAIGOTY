@@ -4,11 +4,10 @@ from PIL import Image # Librería Pillow para manejar imágenes
 from flask import Blueprint, render_template, url_for, flash, redirect, request, current_app, abort
 from flask_login import login_required, current_user
 from app import db
-from app.models import Product, Order, Category
+from app.models import Product, Order, Category, User
 from app.forms import ProductForm
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
-
 
 # Esta función personalizada evita que usuarios normales entren al panel
 def admin_required(f):
@@ -42,15 +41,22 @@ def save_picture(form_picture):
     return picture_fn
 
 # RUTAS
-
 @admin_bp.route('/')
 @admin_required
 def dashboard():
-    # Panel principal: Muestra productos y órdenes recientes
+    # Muestra productos y órdenes recientes
     products = Product.query.all()
-    # Traemos órdenes ordenadas por fecha (más nuevas primero)
+    
+    # órdenes ordenadas por fecha (más nuevas primero)
     orders = Order.query.order_by(Order.date_ordered.desc()).all()
-    return render_template('admin/dashboard.html', products=products, orders=orders)
+    
+    # envia las categorías para que la tarjeta de "Gestión Rápida" funcione
+    all_categories = Category.query.all()
+    
+    return render_template('admin/dashboard.html', 
+                           products=products, 
+                           orders=orders, 
+                           all_categories=all_categories) # <--- Agregado aquí
 
 @admin_bp.route('/product/new', methods=['GET', 'POST'])
 @admin_required
@@ -60,7 +66,7 @@ def new_product():
     form.category.choices = [(c.id, c.name) for c in Category.query.all()]
 
     if form.validate_on_submit():
-        image_file = 'default.jpg'
+        image_file = 'default.jpg' # Imagen por defecto si no suben nada
         if form.image.data:
             image_file = save_picture(form.image.data)
             
@@ -70,7 +76,7 @@ def new_product():
             stock=form.stock.data,
             description=form.description.data,
             image_file=image_file,
-            category_id=form.category.data # <--- Guardamos el ID de la categoría
+            category_id=form.category.data 
         )
         db.session.add(product)
         db.session.commit()
@@ -85,7 +91,7 @@ def edit_product(product_id):
     product = Product.query.get_or_404(product_id)
     form = ProductForm()
     
-    # --- LLENAMOS LA LISTA TAMBIÉN AQUÍ ---
+    # LLENAMOS LA LISTA TAMBIÉN AQUÍ
     form.category.choices = [(c.id, c.name) for c in Category.query.all()]
     
     if form.validate_on_submit():
@@ -93,7 +99,7 @@ def edit_product(product_id):
         product.price = form.price.data
         product.stock = form.stock.data
         product.description = form.description.data
-        product.category_id = form.category.data # <--- Actualizamos la categoría
+        product.category_id = form.category.data 
         
         if form.image.data:
             picture_file = save_picture(form.image.data)
@@ -108,7 +114,7 @@ def edit_product(product_id):
         form.price.data = product.price
         form.stock.data = product.stock
         form.description.data = product.description
-        form.category.data = product.category_id # <--- Pre-seleccionamos la actual
+        form.category.data = product.category_id
         
     return render_template('admin/product_form.html', title='Editar Producto', form=form, legend='Editar Producto', product=product)
 
@@ -116,7 +122,7 @@ def edit_product(product_id):
 @admin_required
 def delete_product(product_id):
     product = Product.query.get_or_404(product_id)
-    # Aquí es ideal borrar también la imagen asociada del disco
+    # Nota: Aquí sería ideal borrar también la imagen asociada del disco usando os.remove()
     db.session.delete(product)
     db.session.commit()
     flash('Producto eliminado.', 'success')
@@ -136,3 +142,36 @@ def create_category():
         else:
             flash('Esa categoría ya existe.', 'warning')
     return redirect(url_for('admin.dashboard'))
+
+# GESTIÓN DE PEDIDOS
+@admin_bp.route('/orders')
+@login_required
+def view_orders():
+    if not current_user.is_admin:
+        flash('Acceso denegado.', 'danger')
+        return redirect(url_for('public.home'))
+    
+    # Traemos todos los pedidos ordenados por fecha (más nuevo primero)
+    orders = Order.query.order_by(Order.date_ordered.desc()).all()
+    return render_template('admin/orders.html', orders=orders)
+
+# Ruta para actualizar el estado de una orden
+@admin_bp.route('/order/<int:order_id>/status/<string:new_status>')
+@login_required
+def update_order_status(order_id, new_status):
+    if not current_user.is_admin:
+        abort(403)
+        
+    order = Order.query.get_or_404(order_id)
+    
+    # Validamos que el estado sea uno de los permitidos
+    allowed_status = ['Pendiente', 'Enviado', 'Entregado', 'Cancelado']
+    
+    if new_status in allowed_status:
+        order.status = new_status
+        db.session.commit()
+        flash(f'Pedido #{order.id} actualizado a: {new_status}', 'success')
+    else:
+        flash('Estado no válido.', 'danger')
+        
+    return redirect(url_for('admin.view_orders'))
