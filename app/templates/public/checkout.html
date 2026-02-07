@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Finalizar Compra{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header">
+                    <h4 class="mb-0">Detalles de Envío</h4>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Nombre Completo</label>
+                            <input type="text" class="form-control" value="{{ current_user.name }}" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" value="{{ current_user.email }}" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Teléfono de Contacto</label>
+                            <input type="text" class="form-control" value="{{ current_user.phone or 'No especificado' }}" readonly>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Dirección de Entrega</label>
+                            <textarea class="form-control" rows="2" placeholder="Dirección simulada para el MVP..."></textarea>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Método de Pago</h4>
+                </div>
+                <div class="card-body">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="creditCard" checked>
+                        <label class="form-check-label" for="creditCard">
+                            Tarjeta de Crédito / Débito (Simulado)
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="paypal">
+                        <label class="form-check-label" for="paypal">
+                            PayPal
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Confirmar Pedido</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Al confirmar, se procesará tu pedido y se descontará del stock.</p>
+                    
+                    <form action="{{ url_for('public.checkout') }}" method="POST">
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                Confirmar y Pagar
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <a href="{{ url_for('public.view_cart') }}" class="btn btn-link w-100 mt-2">Volver al carrito</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

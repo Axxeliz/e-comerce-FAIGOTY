@@ -48,15 +48,13 @@ def create_app():
         return User.query.get(int(user_id))
 
     # 6. Registrar Blueprints (Rutas)
-    # Por ahora están comentados. Los descomentaremos cuando crees los archivos en /routes
-    # para evitar errores de "ModuleNotFoundError".
-    
+
     from .routes.auth import auth_bp
-    # from .routes.public import public_bp
-    # from .routes.admin import admin_bp
+    from .routes.public import public_bp
+    from .routes.admin import admin_bp
     
     app.register_blueprint(auth_bp)
-    # app.register_blueprint(public_bp)
-    # app.register_blueprint(admin_bp)
+    app.register_blueprint(public_bp)
+    app.register_blueprint(admin_bp)
 
     return app

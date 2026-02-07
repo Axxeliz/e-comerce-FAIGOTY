@@ -2,6 +2,8 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, SubmitField, BooleanField
 from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError
 from app.models import User
+from flask_wtf.file import FileField, FileAllowed
+from wtforms import FloatField, TextAreaField, IntegerField
 
 class RegistrationForm(FlaskForm):
     name = StringField('Nombre', validators=[DataRequired(), Length(min=2, max=50)])
@@ -22,3 +24,16 @@ class LoginForm(FlaskForm):
     password = PasswordField('Contraseña', validators=[DataRequired()])
     remember = BooleanField('Recuérdame') # Para mantener la sesión abierta
     submit = SubmitField('Ingresar')
+
+class ProductForm(FlaskForm):
+    name = StringField('Nombre del Producto', validators=[DataRequired()])
+    price = FloatField('Precio', validators=[DataRequired()])
+    stock = IntegerField('Stock Inicial', validators=[DataRequired()])
+    description = TextAreaField('Descripción', validators=[DataRequired()])
+    
+    # Validamos que solo suban imágenes jpg o png
+    image = FileField('Imagen del Producto', validators=[
+        FileAllowed(['jpg', 'png', 'jpeg'], 'Solo imágenes JPG o PNG!')
+    ])
+    
+    submit = SubmitField('Guardar Producto')
