@@ -57,4 +57,17 @@ def create_app():
     app.register_blueprint(public_bp)
     app.register_blueprint(admin_bp)
 
+    # CONTEXT PROCESSOR
+    @app.context_processor
+    def inject_categories():
+        # Importamos aquí para evitar errores de referencia circular
+        from .models import Category
+        # Si la tabla no existe aún (primera ejecución), devolvemos lista vacía para que no falle
+        try:
+            categories = Category.query.all()
+        except:
+            categories = []
+        return dict(all_categories=categories)
+    
+
     return app

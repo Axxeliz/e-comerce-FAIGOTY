@@ -27,6 +27,20 @@
                         {% endif %}
                     </div>
 
+                    <div class="mb-3">
+                        {{ form.category.label(class="form-label") }}
+                        {% if form.category.errors %}
+                            {{ form.category(class="form-select is-invalid") }} <div class="invalid-feedback">
+                                {% for error in form.category.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.category(class="form-select") }}
+                        {% endif %}
+                        <div class="form-text text-muted">Si la lista está vacía, crea categorías en el panel primero.</div>
+                    </div>
+
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             {{ form.price.label(class="form-label") }}

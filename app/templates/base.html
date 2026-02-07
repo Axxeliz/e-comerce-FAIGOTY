@@ -5,29 +5,72 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     
     <title>{% block title %}{% endblock %} - Faigothy Shop</title>
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasMenu" aria-labelledby="offcanvasMenuLabel">
+        <div class="offcanvas-header bg-dark text-white">
+            <h5 class="offcanvas-title" id="offcanvasMenuLabel">Menú Principal</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            
+            <div class="d-grid gap-2 mb-3">
+                <a href="{{ url_for('public.home') }}" class="btn btn-outline-dark text-start">
+                    <i class="bi bi-house-door"></i> Inicio
+                </a>
+            </div>
+
+            <div class="accordion accordion-flush" id="accordionCategories">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCategories">
+                            <i class="bi bi-tags me-2"></i> Categorías
+                        </button>
+                    </h2>
+                    <div id="collapseCategories" class="accordion-collapse collapse" data-bs-parent="#accordionCategories">
+                        <div class="accordion-body p-0">
+                            <div class="list-group list-group-flush">
+                                <a href="{{ url_for('public.home') }}" class="list-group-item list-group-item-action">Ver Todo</a>
+                                
+                                {% for cat in all_categories %}
+                                    <a href="{{ url_for('public.home', category_id=cat.id) }}" class="list-group-item list-group-item-action">
+                                        {{ cat.name }}
+                                    </a>
+                                {% else %}
+                                    <span class="list-group-item text-muted">No hay categorías.</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 sticky-top">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('public.home') }}">Faigothy Shop</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            
+            <button class="btn btn-outline-light me-3 border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasMenu">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+
+            <a class="navbar-brand fw-bold" href="{{ url_for('public.home') }}">Faigothy Shop</a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarRight">
                 <span class="navbar-toggler-icon"></span>
             </button>
             
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('public.home') }}">Inicio</a>
-                    </li>
-                </ul>
-
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('public.view_cart') }}">
-                            🛒 Carrito 
+            <div class="collapse navbar-collapse" id="navbarRight">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                    
+                    <li class="nav-item me-3">
+                        <a class="nav-link position-relative" href="{{ url_for('public.view_cart') }}">
+                            <i class="bi bi-cart3 fs-5"></i>
                             </a>
                     </li>
 
@@ -35,15 +78,21 @@
                         
                         {% if current_user.is_admin %}
                         <li class="nav-item">
-                            <a class="nav-link text-warning" href="{{ url_for('admin.dashboard') }}">Panel Admin</a>
+                            <a class="nav-link text-warning" href="{{ url_for('admin.dashboard') }}">
+                                <i class="bi bi-speedometer2"></i> Admin
+                            </a>
                         </li>
                         {% endif %}
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="#">Hola, {{ current_user.name }}</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.logout') }}">Salir</a>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                {{ current_user.name }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#">Mi Perfil</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">Salir</a></li>
+                            </ul>
                         </li>
                     
                     {% else %}
@@ -51,7 +100,7 @@
                             <a class="nav-link" href="{{ url_for('auth.login') }}">Ingresar</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.register') }}">Registrarse</a>
+                            <a class="nav-link btn btn-outline-light btn-sm ms-2 px-3" href="{{ url_for('auth.register') }}">Registrarse</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -63,8 +112,9 @@
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="alert alert-{{ category }}">
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
                         {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 {% endfor %}
             {% endif %}

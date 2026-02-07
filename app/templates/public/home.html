@@ -14,24 +14,35 @@
 <div class="row">
     {% for product in products %}
     <div class="col-md-4 mb-4">
-        <div class="card h-100 shadow-sm">
+        <div class="card h-100 shadow-sm border-0">
             <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="card-img-top" alt="{{ product.name }}" style="height: 250px; object-fit: cover;">
             
             <div class="card-body d-flex flex-column">
+                
+                <div class="mb-2">
+                    {% if product.category %}
+                        <span class="badge bg-light text-dark border fw-normal">
+                            {{ product.category.name }}
+                        </span>
+                    {% endif %}
+                </div>
+
                 <h5 class="card-title">{{ product.name }}</h5>
-                <p class="card-text text-truncate">{{ product.description }}</p>
+                <p class="card-text text-truncate text-muted">{{ product.description }}</p>
                 
                 <div class="mt-auto">
-                    <h4 class="text-primary">${{ product.price }}</h4>
+                    <h4 class="text-primary fw-bold">${{ product.price }}</h4>
                     
                     {% if product.is_available %}
-                        <p class="text-success small">
+                        <p class="text-success small mb-2">
                             <i class="bi bi-check-circle-fill"></i> Disponible ({{ product.stock }})
                         </p>
 
                         <form action="{{ url_for('public.add_to_cart', product_id=product.id) }}" method="POST" class="d-flex gap-2">
                             <input type="number" name="quantity" class="form-control" value="1" min="1" max="{{ product.stock }}" style="width: 70px;">
-                            <button type="submit" class="btn btn-outline-primary w-100">Agregar</button>
+                            <button type="submit" class="btn btn-dark w-100">
+                                <i class="bi bi-cart-plus"></i> Agregar
+                            </button>
                         </form>
 
                     {% else %}
@@ -42,16 +53,18 @@
                 </div>
             </div>
             
-            <div class="card-footer bg-transparent border-top-0">
-                <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="btn btn-link w-100 text-decoration-none text-muted">Ver Detalles</a>
+            <div class="card-footer bg-white border-top-0 pb-3">
+                <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="btn btn-outline-secondary w-100 btn-sm">Ver Detalles</a>
             </div>
         </div>
     </div>
     {% else %}
     <div class="col-12 text-center py-5">
-        <div class="alert alert-info">
-            <h4>¡Vaya! No hay productos todavía.</h4>
-            <p>El administrador debe agregar productos desde el panel.</p>
+        <div class="alert alert-light border shadow-sm">
+            <h1 class="display-4 text-muted mb-3">😕</h1>
+            <h4>No encontramos productos aquí.</h4>
+            <p class="text-muted">Intenta seleccionar otra categoría o "Ver Todo".</p>
+            <a href="{{ url_for('public.home') }}" class="btn btn-primary mt-2">Ver Todo el Catálogo</a>
         </div>
     </div>
     {% endfor %}

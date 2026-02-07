@@ -4,12 +4,12 @@ from PIL import Image # Librería Pillow para manejar imágenes
 from flask import Blueprint, render_template, url_for, flash, redirect, request, current_app, abort
 from flask_login import login_required, current_user
 from app import db
-from app.models import Product, Order
+from app.models import Product, Order, Category
 from app.forms import ProductForm
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
-# --- DECORADOR DE SEGURIDAD ---
+
 # Esta función personalizada evita que usuarios normales entren al panel
 def admin_required(f):
     from functools import wraps
@@ -21,7 +21,7 @@ def admin_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
-# --- FUNCIÓN AUXILIAR PARA IMÁGENES ---
+# FUNCIÓN AUXILIAR PARA IMÁGENES
 def save_picture(form_picture):
     # 1. Generar nombre aleatorio (hex) para no repetir nombres
     random_hex = secrets.token_hex(8)
@@ -41,7 +41,7 @@ def save_picture(form_picture):
     
     return picture_fn
 
-# --- RUTAS ---
+# RUTAS
 
 @admin_bp.route('/')
 @admin_required
@@ -56,9 +56,11 @@ def dashboard():
 @admin_required
 def new_product():
     form = ProductForm()
+    # Obtenemos todas las categorías y creamos pares (id, nombre)
+    form.category.choices = [(c.id, c.name) for c in Category.query.all()]
+
     if form.validate_on_submit():
-        # Manejo de la imagen
-        image_file = 'default.jpg' # Imagen por defecto si no suben nada
+        image_file = 'default.jpg'
         if form.image.data:
             image_file = save_picture(form.image.data)
             
@@ -67,7 +69,8 @@ def new_product():
             price=form.price.data,
             stock=form.stock.data,
             description=form.description.data,
-            image_file=image_file
+            image_file=image_file,
+            category_id=form.category.data # <--- Guardamos el ID de la categoría
         )
         db.session.add(product)
         db.session.commit()
@@ -82,15 +85,17 @@ def edit_product(product_id):
     product = Product.query.get_or_404(product_id)
     form = ProductForm()
     
+    # --- LLENAMOS LA LISTA TAMBIÉN AQUÍ ---
+    form.category.choices = [(c.id, c.name) for c in Category.query.all()]
+    
     if form.validate_on_submit():
         product.name = form.name.data
         product.price = form.price.data
         product.stock = form.stock.data
         product.description = form.description.data
+        product.category_id = form.category.data # <--- Actualizamos la categoría
         
-        # Solo actualizamos imagen si subieron una nueva
         if form.image.data:
-            # (Opcional: Aquí podrías borrar la foto vieja del disco para limpiar)
             picture_file = save_picture(form.image.data)
             product.image_file = picture_file
             
@@ -99,11 +104,11 @@ def edit_product(product_id):
         return redirect(url_for('admin.dashboard'))
     
     elif request.method == 'GET':
-        # Rellenar el formulario con los datos actuales
         form.name.data = product.name
         form.price.data = product.price
         form.stock.data = product.stock
         form.description.data = product.description
+        form.category.data = product.category_id # <--- Pre-seleccionamos la actual
         
     return render_template('admin/product_form.html', title='Editar Producto', form=form, legend='Editar Producto', product=product)
 
@@ -115,4 +120,19 @@ def delete_product(product_id):
     db.session.delete(product)
     db.session.commit()
     flash('Producto eliminado.', 'success')
+    return redirect(url_for('admin.dashboard'))
+
+@admin_bp.route('/create_category', methods=['POST'])
+@admin_required
+def create_category():
+    name = request.form.get('name')
+    if name:
+        existing = Category.query.filter_by(name=name).first()
+        if not existing:
+            cat = Category(name=name)
+            db.session.add(cat)
+            db.session.commit()
+            flash(f'Categoría "{name}" creada.', 'success')
+        else:
+            flash('Esa categoría ya existe.', 'warning')
     return redirect(url_for('admin.dashboard'))

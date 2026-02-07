@@ -2,7 +2,21 @@ from datetime import datetime
 from flask_login import UserMixin
 from . import db  # Importamos la instancia 'db' que creaste en __init__.py
 
-# 1. MODELO DE USUARIO
+# 1. MODELO DE CATEGORÍA
+class Category(db.Model):
+    __tablename__ = 'categories'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(50), nullable=False, unique=True)
+    
+    # Relación: Una categoría tiene muchos productos.
+    # 'backref' crea una propiedad oculta en Producto llamada 'category'
+    products = db.relationship('Product', backref='category', lazy=True)
+
+    def __repr__(self):
+        return f'<Category {self.name}>'
+
+# 2. MODELO DE USUARIO
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
     
@@ -17,7 +31,7 @@ class User(UserMixin, db.Model):
     
     orders = db.relationship('Order', backref='customer', lazy=True)
 
-# 2. MODELO DE PRODUCTO (Con Stock)
+# 3. MODELO DE PRODUCTO (Con Stock)
 class Product(db.Model):
     __tablename__ = 'products'
     
@@ -28,11 +42,15 @@ class Product(db.Model):
     image_file = db.Column(db.String(100), nullable=False, default='default.jpg')
     stock = db.Column(db.Integer, default=0, nullable=False)
     
+    # Clave Foránea para vincular con Categoría
+    # Usamos nullable=True temporalmente para no romper productos viejos que no tienen categoría.
+    category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=True)
+
     @property
     def is_available(self):
         return self.stock > 0
 
-# 3. MODELO DE ORDEN
+# 4. MODELO DE ORDEN
 class Order(db.Model):
     __tablename__ = 'orders'
     
@@ -47,7 +65,7 @@ class Order(db.Model):
     def total_price(self):
         return sum(item.subtotal for item in self.items)
 
-# 4. ÍTEM DE ORDEN
+# 5. ÍTEM DE ORDEN
 class OrderItem(db.Model):
     __tablename__ = 'order_items'
     
