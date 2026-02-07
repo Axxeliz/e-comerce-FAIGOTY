@@ -1,11 +1,11 @@
 import os
 import secrets
-from PIL import Image # Librería Pillow para manejar imágenes
+from PIL import Image
 from flask import Blueprint, render_template, url_for, flash, redirect, request, current_app, abort
 from flask_login import login_required, current_user
 from app import db
-from app.models import Product, Order, Category, User
-from app.forms import ProductForm
+from app.models import Product, Order, Category, User, Coupon
+from app.forms import ProductForm, CouponForm
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -175,3 +175,36 @@ def update_order_status(order_id, new_status):
         flash('Estado no válido.', 'danger')
         
     return redirect(url_for('admin.view_orders'))
+
+# GESTIÓN DE CUPONES
+
+@admin_bp.route('/coupons', methods=['GET', 'POST'])
+@admin_required
+def manage_coupons():
+    form = CouponForm()
+    # Crear nuevo cupón
+    if form.validate_on_submit():
+        # Convertimos a mayúsculas para evitar problemas (hola vs HOLA)
+        code = form.code.data.upper() 
+        existing = Coupon.query.filter_by(code=code).first()
+        
+        if existing:
+            flash(f'El cupón {code} ya existe.', 'warning')
+        else:
+            coupon = Coupon(code=code, discount=form.discount.data)
+            db.session.add(coupon)
+            db.session.commit()
+            flash(f'Cupón {code} creado con {form.discount.data}% de descuento.', 'success')
+        return redirect(url_for('admin.manage_coupons'))
+
+    coupons = Coupon.query.all()
+    return render_template('admin/coupons.html', form=form, coupons=coupons)
+
+@admin_bp.route('/coupon/delete/<int:coupon_id>')
+@admin_required
+def delete_coupon(coupon_id):
+    coupon = Coupon.query.get_or_404(coupon_id)
+    db.session.delete(coupon)
+    db.session.commit()
+    flash('Cupón eliminado.', 'success')
+    return redirect(url_for('admin.manage_coupons'))

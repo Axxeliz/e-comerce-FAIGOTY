@@ -55,23 +55,27 @@ class Product(db.Model):
 
 # 4. MODELO DE ORDEN
 class Order(db.Model):
-    __tablename__ = 'orders' 
+    __tablename__ = 'orders'
+    
     id = db.Column(db.Integer, primary_key=True)
     date_ordered = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     status = db.Column(db.String(20), nullable=False, default='Pendiente')
     
-    # CORRECCIÓN: 'users.id' (plural) en lugar de 'user.id'
+    # Campos de Descuento
+    discount_amount = db.Column(db.Float, default=0.0) 
+    coupon_code = db.Column(db.String(20), nullable=True) 
+    
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    
-    # RELACIÓN PRINCIPAL: Esto crea order.user Y TAMBIÉN user.orders
     user = db.relationship('User', backref=db.backref('orders', lazy=True))
-    
     items = db.relationship('OrderItem', backref='order', lazy=True)
 
     @property
     def total_price(self):
-        return sum(item.subtotal for item in self.items)
-
+        subtotal = sum(item.subtotal for item in self.items)
+        # Protección contra valores nulos en bases de datos viejas
+        discount = self.discount_amount if self.discount_amount is not None else 0.0
+        return subtotal - discount
+    
 # 5. ÍTEM DE ORDEN
 class OrderItem(db.Model):
     __tablename__ = 'order_items'
@@ -103,3 +107,11 @@ class Review(db.Model):
     product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
 
     author = db.relationship('User', backref=db.backref('reviews', lazy=True))
+
+    # CUPONES
+class Coupon(db.Model):
+    __tablename__ = 'coupons'
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.String(20), unique=True, nullable=False) # El código ej: "VERANO10"
+    discount = db.Column(db.Integer, nullable=False)             # El porcentaje ej: 10 (10%)
+    active = db.Column(db.Boolean, default=True)

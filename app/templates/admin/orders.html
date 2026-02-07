@@ -22,7 +22,7 @@
                             <th>Fecha</th>
                             <th>Total</th>
                             <th>Estado Actual</th>
-                            <th>Acciones (Cambiar Estado)</th>
+                            <th>Acciones</th>
                             <th>Detalles</th>
                         </tr>
                     </thead>
@@ -51,13 +51,13 @@
                                 <div class="btn-group btn-group-sm">
                                     {% if order.status != 'Enviado' and order.status != 'Entregado' %}
                                     <a href="{{ url_for('admin.update_order_status', order_id=order.id, new_status='Enviado') }}" class="btn btn-outline-primary" title="Marcar como Enviado">
-                                        <i class="bi bi-truck"></i> Enviar
+                                        <i class="bi bi-truck"></i>
                                     </a>
                                     {% endif %}
                                     
                                     {% if order.status == 'Enviado' %}
                                     <a href="{{ url_for('admin.update_order_status', order_id=order.id, new_status='Entregado') }}" class="btn btn-outline-success" title="Marcar como Entregado">
-                                        <i class="bi bi-check-lg"></i> Entregar
+                                        <i class="bi bi-check-lg"></i>
                                     </a>
                                     {% endif %}
 
@@ -70,25 +70,71 @@
                             </td>
                             <td>
                                 <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="collapse" data-bs-target="#adminOrder{{ order.id }}">
-                                    Ver Items
+                                    Ver Detalles
                                 </button>
                             </td>
                         </tr>
+                        
                         <tr>
                             <td colspan="7" class="p-0 border-0">
-                                <div class="collapse bg-light p-3" id="adminOrder{{ order.id }}">
-                                    <strong>Contenido del pedido:</strong>
-                                    <ul class="list-group list-group-flush mt-2">
-                                        {% for item in order.items %}
-                                        <li class="list-group-item bg-transparent d-flex justify-content-between">
-                                            <span>
-                                                {{ item.product.name }} 
-                                                <span class="text-muted">(ID: {{ item.product.id }})</span>
-                                            </span>
-                                            <span>{{ item.quantity }} x ${{ item.price_at_purchase }}</span>
-                                        </li>
-                                        {% endfor %}
-                                    </ul>
+                                <div class="collapse bg-light p-4" id="adminOrder{{ order.id }}">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h6 class="text-uppercase text-muted small fw-bold mb-3">Productos en la orden</h6>
+                                            <ul class="list-group shadow-sm">
+                                                {% for item in order.items %}
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    <div class="d-flex align-items-center">
+                                                        <img src="{{ url_for('static', filename='uploads/' + item.product.image_file) }}" 
+                                                             class="rounded me-3" width="40" height="40" style="object-fit: cover;">
+                                                        <div>
+                                                            <span class="fw-bold">{{ item.product.name }}</span>
+                                                            <br>
+                                                            <small class="text-muted">ID: {{ item.product.id }}</small>
+                                                        </div>
+                                                    </div>
+                                                    <span class="badge bg-secondary rounded-pill">{{ item.quantity }} x ${{ item.price_at_purchase }}</span>
+                                                </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <h6 class="text-uppercase text-muted small fw-bold mb-3">Resumen Financiero</h6>
+                                            <div class="card border-0 shadow-sm">
+                                                <div class="card-body">
+                                                    {% set discount_val = order.discount_amount or 0 %}
+                                                    {% set subtotal = order.total_price + discount_val %}
+                                                    
+                                                    <div class="d-flex justify-content-between mb-2">
+                                                        <span>Subtotal:</span>
+                                                        <span>${{ subtotal }}</span>
+                                                    </div>
+
+                                                    {% if discount_val > 0 %}
+                                                    <div class="d-flex justify-content-between mb-2 text-success">
+                                                        <span>
+                                                            <i class="bi bi-tag-fill"></i> Cupón 
+                                                            {% if order.coupon_code %}
+                                                                <strong>"{{ order.coupon_code }}"</strong>
+                                                            {% else %}
+                                                                (General)
+                                                            {% endif %}
+                                                        </span>
+                                                        <span>- ${{ discount_val }}</span>
+                                                    </div>
+                                                    {% endif %}
+
+                                                    <hr>
+                                                    
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <strong class="fs-6">Total Cobrado:</strong>
+                                                        <strong class="fs-4 text-primary">${{ order.total_price }}</strong>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
                         </tr>

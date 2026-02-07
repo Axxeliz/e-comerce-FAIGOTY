@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Acceso Denegado (403){% endblock %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <div class="display-1 fw-bold text-danger">403</div>
+    <h1 class="mb-4">¡Alto ahí! 👮‍♂️</h1>
+    <p class="lead mb-4">No tienes permiso para acceder a esta zona restringida.</p>
+    
+    <a href="{{ url_for('public.home') }}" class="btn btn-outline-dark">
+        Regresar a zona segura
+    </a>
+</div>
+{% endblock %}

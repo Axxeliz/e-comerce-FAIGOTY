@@ -1,6 +1,6 @@
 from flask import Blueprint, current_app, render_template, request, session, redirect, url_for, flash, abort
 from flask_login import login_required, current_user
-from app.models import Product, Order, OrderItem, Review 
+from app.models import Product, Order, OrderItem, Review, Coupon 
 from app import db
 from app.forms import UpdateAccountForm, ReviewForm
 from PIL import Image
@@ -11,14 +11,13 @@ from sqlalchemy.sql.expression import func
 
 public_bp = Blueprint('public', __name__)
 
-# FUNCIÓN AUXILIAR PARA QUITAR ACENTOS 
+# UTILS
 def normalize_text(text):
     if not text:
         return ""
     return ''.join(c for c in unicodedata.normalize('NFD', text)
                    if unicodedata.category(c) != 'Mn').lower()
 
-# PERFIL DE USUARIO Y FOTO
 def save_profile_picture(form_picture):
     random_hex = secrets.token_hex(8)
     _, f_ext = os.path.splitext(form_picture.filename)
@@ -29,9 +28,9 @@ def save_profile_picture(form_picture):
     i = Image.open(form_picture)
     i.thumbnail(output_size)
     i.save(picture_path)
-
     return picture_fn
 
+# RUTAS DE USUARIO 
 @public_bp.route('/profile', methods=['GET', 'POST'])
 @login_required
 def profile():
@@ -60,8 +59,8 @@ def profile():
     
     return render_template('public/profile.html', title='Mi Perfil', image_file=image_file, form=form, orders=my_orders)
 
+# HOME, CATÁLOGO Y BÚSQUEDA
 
-# CATÁLOGO, HOME Y BUSCADOR
 @public_bp.route('/')
 def home():
     query = Product.query
@@ -71,38 +70,32 @@ def home():
     if category_id:
         query = query.filter_by(category_id=category_id)
     
-    # 2. Filtro por Búsqueda
+    # 2. Filtro por Búsqueda (Texto)
     search_query = request.args.get('q')
     if search_query:
-        # Si busca, traemos todo y filtramos en Python (para ignorar acentos)
-        # No paginamos resultados de búsqueda para mantenerlo simple
         all_products = query.all()
         clean_search = normalize_text(search_query)
         products = [
             p for p in all_products 
             if clean_search in normalize_text(p.name) or clean_search in normalize_text(p.description)
         ]
-        # Enviamos pagination=None porque no estamos paginando la búsqueda
         return render_template('public/home.html', products=products, pagination=None)
     
     # 3. Paginación
-    # Obtenemos el número de página de la URL (por defecto es la 1)
     page = request.args.get('page', 1, type=int)
-    per_page = 6 # Número de productos por página (¡Cámbialo a 2 o 3 para probar si tienes pocos productos!)
-    
+    per_page = 6 
     products_pagination = query.paginate(page=page, per_page=per_page)
     
     return render_template('public/home.html', 
                            products=products_pagination.items, 
                            pagination=products_pagination)
 
-# DETALLE DE PRODUCTO CON RESEÑAS
+# DETALLE PRODUCTO 
 @public_bp.route('/product/<int:product_id>', methods=['GET', 'POST'])
 def product_detail(product_id):
     product = Product.query.get_or_404(product_id)
     form = ReviewForm()
 
-    # Lógica de Reseñas (POST)
     if form.validate_on_submit():
         if not current_user.is_authenticated:
             flash('Debes iniciar sesión para opinar.', 'warning')
@@ -119,16 +112,15 @@ def product_detail(product_id):
         flash('¡Gracias por tu opinión!', 'success')
         return redirect(url_for('public.product_detail', product_id=product.id))
 
-    # LÓGICA DE PRODUCTOS RELACIONADOS
     related_products = Product.query.filter_by(category_id=product.category_id)\
         .filter(Product.id != product.id)\
         .order_by(func.random())\
         .limit(4).all()
 
-    # Pasamos 'related_products' a la plantilla
     return render_template('public/product_detail.html', product=product, form=form, related=related_products)
 
-# FAVORITOS (WISHLIST)
+# FAVORITOS 
+
 @public_bp.route('/wishlist')
 @login_required
 def wishlist():
@@ -149,7 +141,29 @@ def toggle_favorite(product_id):
     db.session.commit()
     return redirect(request.referrer or url_for('public.home'))
 
-# LÓGICA DEL CARRITO
+# CARRITO Y CUPONES 
+
+@public_bp.route('/apply_coupon', methods=['POST'])
+def apply_coupon():
+    code = request.form.get('code')
+    if not code:
+        flash('Por favor ingresa un código.', 'warning')
+        return redirect(url_for('public.view_cart'))
+    
+    # Buscamos el cupón
+    coupon = Coupon.query.filter_by(code=code.upper()).first()
+    
+    if coupon and coupon.active:
+        session['coupon_code'] = coupon.code
+        session['coupon_discount'] = coupon.discount
+        flash(f'¡Cupón {coupon.code} aplicado! ({coupon.discount}%)', 'success')
+    else:
+        session.pop('coupon_code', None)
+        session.pop('coupon_discount', None)
+        flash('Cupón inválido o expirado.', 'danger')
+        
+    return redirect(url_for('public.view_cart'))
+
 @public_bp.route('/cart')
 def view_cart():
     cart_session = session.get('cart', {}) 
@@ -167,7 +181,19 @@ def view_cart():
                 'subtotal': subtotal
             })
             
-    return render_template('public/cart.html', cart_items=cart_items, total=total_price)
+    # Cálculo de Descuento
+    discount_amount = 0
+    if 'coupon_discount' in session:
+        discount_percent = session['coupon_discount']
+        discount_amount = total_price * (discount_percent / 100)
+    
+    final_total = total_price - discount_amount
+            
+    return render_template('public/cart.html', 
+                           cart_items=cart_items, 
+                           total=total_price,
+                           discount=round(discount_amount, 2),
+                           final_total=round(final_total, 2))
 
 @public_bp.route('/add_to_cart/<int:product_id>', methods=['POST'])
 def add_to_cart(product_id):
@@ -189,7 +215,6 @@ def add_to_cart(product_id):
             flash(f'Solo quedan {available_space} disponibles.', 'warning')
         else:
             flash(f'¡Ya tienes todo el stock en tu carrito!', 'danger')
-        
         return redirect(request.referrer or url_for('public.product_detail', product_id=product_id))
 
     if p_id_str in cart:
@@ -199,7 +224,6 @@ def add_to_cart(product_id):
     
     session.modified = True
     flash(f'Agregado: {product.name} ({quantity} un.)', 'success')
-    
     return redirect(request.referrer or url_for('public.home'))
 
 @public_bp.route('/remove_from_cart/<int:product_id>')
@@ -214,7 +238,8 @@ def remove_from_cart(product_id):
         
     return redirect(url_for('public.view_cart'))
 
-# CHECKOUT (COMPRA)
+# CHECKOUT
+
 @public_bp.route('/checkout', methods=['GET', 'POST'])
 @login_required
 def checkout():
@@ -227,7 +252,21 @@ def checkout():
     if request.method == 'GET':
         return render_template('public/checkout.html')
 
-    order = Order(user_id=current_user.id)
+    # Calcular total bruto para aplicar el descuento
+    total_raw = 0
+    for p_id, q in cart_session.items():
+        p = Product.query.get(p_id)
+        if p: total_raw += p.price * q
+
+    discount_amount = 0
+    if 'coupon_discount' in session:
+        discount_amount = total_raw * (session['coupon_discount'] / 100)
+
+    order = Order(
+        user_id=current_user.id,
+        discount_amount=discount_amount,
+        coupon_code=session.get('coupon_code') 
+    )
     db.session.add(order)
     db.session.commit()
     
@@ -250,6 +289,9 @@ def checkout():
             
         db.session.commit()
         session.pop('cart', None)
+        session.pop('coupon_code', None)
+        session.pop('coupon_discount', None)
+        
         flash('¡Compra exitosa! Gracias por tu pedido.', 'success')
         return redirect(url_for('public.home'))
         

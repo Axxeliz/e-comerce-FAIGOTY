@@ -77,3 +77,9 @@ class ReviewForm(FlaskForm):
     content = TextAreaField('Tu opinión', validators=[DataRequired(), Length(min=5, max=500)])
     
     submit = SubmitField('Publicar Reseña')
+
+# FORMULARIO DE CUPONES (Solo Admin)
+class CouponForm(FlaskForm):
+    code = StringField('Código del Cupón', validators=[DataRequired(), Length(min=3, max=20)])
+    discount = IntegerField('Porcentaje de Descuento (%)', validators=[DataRequired()])
+    submit = SubmitField('Crear Cupón')
