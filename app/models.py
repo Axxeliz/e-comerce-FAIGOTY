@@ -2,6 +2,10 @@ from datetime import datetime
 from flask_login import UserMixin
 from . import db  # Importamos la instancia 'db' que creaste en __init__.py
 
+favorites = db.Table('favorites',
+    db.Column('user_id', db.Integer, db.ForeignKey('users.id'), primary_key=True),
+    db.Column('product_id', db.Integer, db.ForeignKey('products.id'), primary_key=True))
+
 # 1. MODELO DE CATEGORÍA
 class Category(db.Model):
     __tablename__ = 'categories'
@@ -19,18 +23,18 @@ class Category(db.Model):
 # 2. MODELO DE USUARIO
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
-    
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(100), unique=True, nullable=False)
     password_hash = db.Column(db.String(200), nullable=False)
     name = db.Column(db.String(100), nullable=False)
-    
-    phone = db.Column(db.String(20), nullable=True) # Opcional
-    
+    phone = db.Column(db.String(20), nullable=True)
     is_admin = db.Column(db.Boolean, default=False)
-    
     orders = db.relationship('Order', backref='customer', lazy=True)
 
+    # Favoritos
+    # Esto nos permite hacer: current_user.favorites (y nos da una lista de productos)
+    favorites = db.relationship('Product', secondary=favorites, lazy='subquery',
+        backref=db.backref('favorited_by', lazy=True))
 # 3. MODELO DE PRODUCTO (Con Stock)
 class Product(db.Model):
     __tablename__ = 'products'

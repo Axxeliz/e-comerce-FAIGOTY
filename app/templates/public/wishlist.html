@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Favoritos{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Mis Favoritos 🖤</h2>
+
+    <div class="row">
+        {% for product in current_user.favorites %}
+        <div class="col-md-3 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                <div class="card-body">
+                    <h6 class="card-title">{{ product.name }}</h6>
+                    <p class="text-primary fw-bold">${{ product.price }}</p>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="btn btn-sm btn-outline-primary">Ver</a>
+                        
+                        <a href="{{ url_for('public.toggle_favorite', product_id=product.id) }}" class="btn btn-sm btn-danger">
+                            <i class="bi bi-trash"></i> Quitar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <h4 class="text-muted">No tienes favoritos aún.</h4>
+            <a href="{{ url_for('public.home') }}" class="btn btn-primary mt-3">Ir a explorar</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

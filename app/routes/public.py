@@ -5,13 +5,19 @@ from app import db
 
 public_bp = Blueprint('public', __name__)
 
-# CATÁLOGO Y DETALLE
-
+# CATÁLOGO Y HOME (CON FILTRO DE CATEGORÍAS)
 @public_bp.route('/')
 def home():
-    # Mostramos todos los productos. 
-    # Podrías filtrar aquí con .filter_by(is_available=True) si quisieras ocultar los agotados.
-    products = Product.query.all()
+    # 1. Verificamos si hay un parámetro 'category_id' en la URL
+    category_id = request.args.get('category_id')
+    
+    if category_id:
+        # 2. Si hay ID, filtramos solo esos productos
+        products = Product.query.filter_by(category_id=category_id).all()
+    else:
+        # 3. Si no hay ID, traemos todos
+        products = Product.query.all()
+        
     return render_template('public/home.html', products=products)
 
 @public_bp.route('/product/<int:product_id>')
@@ -19,15 +25,31 @@ def product_detail(product_id):
     product = Product.query.get_or_404(product_id)
     return render_template('public/product_detail.html', product=product)
 
-# LÓGICA DEL CARRITO (Usando Session)
-# No guardamos el carrito en la DB hasta que compra, usamos la sesión temporal.
+# FAVORITOS (WISHLIST)
+@public_bp.route('/wishlist')
+@login_required
+def wishlist():
+    return render_template('public/wishlist.html')
 
+@public_bp.route('/favorite/<int:product_id>')
+@login_required
+def toggle_favorite(product_id):
+    product = Product.query.get_or_404(product_id)
+    
+    if product in current_user.favorites:
+        current_user.favorites.remove(product)
+        flash(f'Quitaste "{product.name}" de favoritos.', 'info')
+    else:
+        current_user.favorites.append(product)
+        flash(f'Agregaste "{product.name}" a tus favoritos ❤️', 'success')
+        
+    db.session.commit()
+    return redirect(request.referrer or url_for('public.home'))
+
+# LÓGICA DEL CARRITO
 @public_bp.route('/cart')
 def view_cart():
-    # La sesión guarda { "id_producto": cantidad }
     cart_session = session.get('cart', {}) 
-    
-    # Recuperamos los objetos producto reales de la DB para mostrar nombre, precio, foto
     cart_items = []
     total_price = 0
     
@@ -47,60 +69,56 @@ def view_cart():
 @public_bp.route('/add_to_cart/<int:product_id>', methods=['POST'])
 def add_to_cart(product_id):
     product = Product.query.get_or_404(product_id)
-    
-    # 1. Obtenemos cuánto quiere agregar el usuario ahora
     quantity = int(request.form.get('quantity', 1))
 
-    # 2. Obtenemos cuánto tiene YA en el carrito (si no tiene nada, es 0)
-    # Importante: La sesión guarda strings como claves, por eso str(product_id)
     if 'cart' not in session:
         session['cart'] = {}
     
     cart = session['cart']
-    current_in_cart = cart.get(str(product_id), 0)
-
-    # 3. Calculamos el total deseado
+    # Convertimos a string porque JSON usa claves string
+    p_id_str = str(product_id)
+    
+    current_in_cart = cart.get(p_id_str, 0)
     total_desired = current_in_cart + quantity
 
-    # 4. VALIDACIÓN FUERTE: ¿El total supera el stock real?
+    # Validación de Stock
     if total_desired > product.stock:
-        # Calculamos cuánto espacio libre queda realmente
         available_space = product.stock - current_in_cart
-        
         if available_space > 0:
-            flash(f'No puedes agregar {quantity} más. Solo te quedan {available_space} disponibles para llevar (ya tienes {current_in_cart} en el carrito).', 'warning')
+            flash(f'Solo quedan {available_space} disponibles (tienes {current_in_cart} en carrito).', 'warning')
         else:
-            flash(f'¡Ya tienes todo el stock de este producto en tu carrito ({product.stock} unidades)!', 'danger')
-            
-        return redirect(url_for('public.product_detail', product_id=product_id))
+            flash(f'¡Ya tienes todo el stock ({product.stock}) en tu carrito!', 'danger')
+        
+        # Volvemos a donde estaba el usuario
+        return redirect(request.referrer or url_for('public.product_detail', product_id=product_id))
 
-    # 5. Si pasa la validación, agregamos al carrito
-    if str(product_id) in cart:
-        cart[str(product_id)] += quantity
+    # Agregar al carrito
+    if p_id_str in cart:
+        cart[p_id_str] += quantity
     else:
-        cart[str(product_id)] = quantity
+        cart[p_id_str] = quantity
     
     session.modified = True
+    flash(f'Agregado: {product.name} ({quantity} un.)', 'success')
     
-    flash(f'{quantity} unidades agregadas. Tienes {cart[str(product_id)]} en total en el carrito.', 'success')
-    return redirect(url_for('public.home'))
+    # MEJORA: Volver a la misma página (para seguir comprando)
+    return redirect(request.referrer or url_for('public.home'))
 
 @public_bp.route('/remove_from_cart/<int:product_id>')
 def remove_from_cart(product_id):
     cart = session.get('cart', {})
+    p_id_str = str(product_id)
     
-    # str(product_id) porque JSON en sesión a veces convierte claves a string
-    if str(product_id) in cart:
-        cart.pop(str(product_id))
+    if p_id_str in cart:
+        cart.pop(p_id_str)
         session.modified = True
-        flash('Producto eliminado.', 'info')
+        flash('Producto eliminado del carrito.', 'info')
         
     return redirect(url_for('public.view_cart'))
 
-# CHECKOUT
-
+# CHECKOUT (COMPRA)
 @public_bp.route('/checkout', methods=['GET', 'POST'])
-@login_required # Obligatorio estar logueado para comprar
+@login_required
 def checkout():
     cart_session = session.get('cart', {})
     
@@ -108,32 +126,24 @@ def checkout():
         flash('Tu carrito está vacío.', 'warning')
         return redirect(url_for('public.home'))
         
-    # Si es GET, mostramos resumen antes de confirmar
     if request.method == 'GET':
-        # (Aquí repetiríamos la lógica de view_cart para mostrar el total final)
-        # Por simplicidad, renderizamos el mismo template con un botón de "Confirmar Compra"
         return render_template('public/checkout.html')
 
-    # Si es POST, PROCESAMOS LA COMPRA
-    
-    # 1. Crear la Orden
+    # PROCESAR COMPRA (POST)
     order = Order(user_id=current_user.id)
     db.session.add(order)
-    db.session.commit() # Commit parcial para obtener order.id
+    db.session.commit()
     
     try:
-        # 2. Procesar cada item
         for p_id, quantity in cart_session.items():
             product = Product.query.get(p_id)
             
-            # Re-verificamos stock en el último segundo (por si alguien compró mientras veías el carrito)
+            # Verificación final de stock
             if product.stock < quantity:
                 raise Exception(f"Stock insuficiente para {product.name}")
             
-            # Restamos stock
             product.stock -= quantity
             
-            # Creamos el item de orden (Congelando el precio)
             order_item = OrderItem(
                 order_id=order.id,
                 product_id=product.id,
@@ -142,16 +152,12 @@ def checkout():
             )
             db.session.add(order_item)
             
-        # 3. Confirmar todo
         db.session.commit()
-        
-        # 4. Limpiar carrito
         session.pop('cart', None)
-        
-        flash('¡Compra realizada con éxito! Gracias por tu pedido.', 'success')
-        return redirect(url_for('public.home')) # Idealmente a una vista de "Mis Órdenes"
+        flash('¡Compra exitosa! Gracias por tu pedido.', 'success')
+        return redirect(url_for('public.home'))
         
     except Exception as e:
-        db.session.rollback() # Si algo falla, deshacemos la orden creada
+        db.session.rollback()
         flash(str(e), 'danger')
         return redirect(url_for('public.view_cart'))
