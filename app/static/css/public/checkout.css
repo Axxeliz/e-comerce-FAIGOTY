@@ -1,0 +1,41 @@
+/* Indicadores de Pasos */
+#step-1-indicator, #step-2-indicator {
+    transition: all 0.3s ease;
+    min-width: 150px;
+}
+
+.border-primary {
+    border-color: #000 !important; /* Mantenemos el estilo sobrio de Faigothy */
+}
+
+/* Mapa */
+#map {
+    height: 350px;
+    width: 100%;
+    border-radius: 12px;
+    z-index: 1; /* Para que no se encime a los dropdowns */
+}
+
+#map:active { 
+    cursor: grabbing; 
+}
+
+.shadow-inner { 
+    box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06); 
+}
+
+/* Resumen de Compra */
+.table-sm td {
+    padding: 0.75rem 0;
+    font-size: 0.9rem;
+}
+
+.card {
+    border-radius: 15px;
+}
+
+/* Ajustes de inputs */
+.form-control:focus, .form-select:focus {
+    border-color: #000;
+    box-shadow: none;
+}

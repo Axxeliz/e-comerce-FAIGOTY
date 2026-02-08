@@ -1,15 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}Mi Carrito{% endblock %}
+{% block title %}Mi Carrito - Faigothy{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/public/cart.css') }}">
+
 <div class="container py-4">
-    <h1 class="mb-4">🛒 Tu Carrito</h1>
+    <h1 class="mb-4 fw-bold">🛒 Tu Carrito</h1>
 
     {% if cart_items %}
     <div class="row">
         <div class="col-md-8">
-            <div class="card shadow-sm mb-4">
+            <div class="card shadow-sm mb-4 border-0 rounded-3 overflow-hidden">
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
@@ -27,20 +29,38 @@
                                 <tr>
                                     <td class="ps-4">
                                         <div class="d-flex align-items-center">
-                                            <img src="{{ url_for('static', filename='uploads/' + item.product.image_file) }}" 
-                                                 class="rounded me-3" width="50" height="50" style="object-fit: cover;">
-                                            <a href="{{ url_for('public.product_detail', product_id=item.product.id) }}" class="text-decoration-none text-dark fw-bold">
-                                                {{ item.product.name }}
+                                            <a href="{{ url_for('public.product_detail', product_id=item.product.id) }}">
+                                                <img src="{{ url_for('static', filename='uploads/' + item.product.image_file) }}" 
+                                                     class="rounded me-3 border" width="60" height="60" style="object-fit: cover;">
                                             </a>
+                                            
+                                            <div>
+                                                <a href="{{ url_for('public.product_detail', product_id=item.product.id) }}" class="text-decoration-none text-dark fw-bold">
+                                                    {{ item.product.name }}
+                                                </a>
+                                                
+                                                <div class="mt-1 small text-muted">
+                                                    {% if item.color %}
+                                                        <span class="badge bg-light text-dark border me-1">Color: {{ item.color }}</span>
+                                                    {% endif %}
+                                                    {% if item.size %}
+                                                        <span class="badge bg-light text-dark border">Talla: {{ item.size }}</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
                                         </div>
                                     </td>
-                                    <td>${{ item.product.price }}</td>
-                                    <td>{{ item.quantity }}</td>
-                                    <td class="fw-bold">${{ item.subtotal }}</td>
+                                    <td>Gs. {{ "{:,.0f}".format(item.product.price).replace(',', '.') }}</td>
                                     <td>
-                                        <a href="{{ url_for('public.remove_from_cart', product_id=item.product.id) }}" class="text-danger">
-                                            <i class="bi bi-trash"></i>
-                                        </a>
+                                        <span class="badge bg-secondary rounded-pill px-3">{{ item.quantity }}</span>
+                                    </td>
+                                    <td class="fw-bold text-primary">Gs. {{ "{:,.0f}".format(item.subtotal).replace(',', '.') }}</td>
+                                    <td>
+                                        <form action="{{ url_for('public.delete_from_cart', cart_key=item.key) }}" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger border-0 rounded-circle" title="Eliminar del carrito" style="width: 32px; height: 32px;">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                                 {% endfor %}
@@ -50,47 +70,51 @@
                 </div>
             </div>
             
-            <a href="{{ url_for('public.home') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Seguir Comprando
+            <a href="{{ url_for('public.home') }}" class="btn btn-outline-secondary rounded-pill px-4 fw-bold">
+                <i class="bi bi-arrow-left me-2"></i> Seguir Comprando
             </a>
         </div>
 
         <div class="col-md-4">
-            <div class="card shadow-sm bg-light">
-                <div class="card-body">
-                    <h4 class="card-title mb-3">Resumen del Pedido</h4>
+            <div class="card shadow-sm bg-light border-0 cart-sticky-summary rounded-4">
+                <div class="card-body p-4">
+                    <h4 class="card-title mb-4 fw-bold">Resumen</h4>
                     
-                    <form action="{{ url_for('public.apply_coupon') }}" method="POST" class="mb-3">
-                        <label class="form-label small text-muted">¿Tienes un cupón?</label>
-                        <div class="input-group">
-                            <input type="text" name="code" class="form-control" placeholder="Código" value="{{ session.get('coupon_code', '') }}">
-                            <button class="btn btn-dark" type="button" onclick="this.form.submit()">Aplicar</button>
+                    <form action="{{ url_for('public.apply_coupon') }}" method="POST" class="mb-4">
+                        <label class="form-label small text-muted text-uppercase fw-bold">¿Tienes un cupón?</label>
+                        <div class="input-group shadow-sm">
+                            <input type="text" name="code" class="form-control border-end-0" placeholder="Código" value="{{ session.get('coupon_code', '') }}">
+                            <button class="btn btn-dark border-start-0" type="submit">Aplicar</button>
                         </div>
                     </form>
 
-                    <hr>
-
                     <div class="d-flex justify-content-between mb-2">
-                        <span>Subtotal:</span>
-                        <span>${{ total }}</span>
+                        <span class="text-muted">Subtotal</span>
+                        <span class="fw-bold">Gs. {{ "{:,.0f}".format(total).replace(',', '.') }}</span>
                     </div>
 
                     {% if discount > 0 %}
                     <div class="d-flex justify-content-between mb-2 text-success">
-                        <span>Descuento ({{ session.get('coupon_discount') }}%):</span>
-                        <span>- ${{ discount }}</span>
+                        <span>Descuento ({{ session.get('coupon_discount') }}%)</span>
+                        <span>- Gs. {{ "{:,.0f}".format(discount).replace(',', '.') }}</span>
                     </div>
                     {% endif %}
 
-                    <div class="d-flex justify-content-between mb-4">
-                        <strong class="fs-5">Total a Pagar:</strong>
-                        <strong class="fs-5">${{ final_total }}</strong>
+                    <hr class="my-3">
+
+                    <div class="d-flex justify-content-between mb-4 align-items-center">
+                        <span class="fs-5 fw-bold">Total</span>
+                        <span class="fs-3 fw-bold text-primary">Gs. {{ "{:,.0f}".format(final_total).replace(',', '.') }}</span>
                     </div>
 
                     <div class="d-grid">
-                        <a href="{{ url_for('public.checkout') }}" class="btn btn-primary btn-lg">
-                            Finalizar Compra <i class="bi bi-credit-card"></i>
+                        <a href="{{ url_for('public.checkout') }}" class="btn btn-success btn-lg shadow-sm rounded-pill fw-bold py-3 text-uppercase ls-1">
+                            Finalizar Compra <i class="bi bi-arrow-right-circle ms-2"></i>
                         </a>
+                    </div>
+                    
+                    <div class="text-center mt-3 small text-muted opacity-75">
+                        <i class="bi bi-lock-fill text-success"></i> Pago 100% Seguro
                     </div>
                 </div>
             </div>
@@ -99,10 +123,12 @@
 
     {% else %}
     <div class="text-center py-5">
-        <div class="display-1 text-muted mb-3">🛍️</div>
-        <h3>Tu carrito está vacío</h3>
-        <p class="text-muted">¡Agrega algunos productos geniales!</p>
-        <a href="{{ url_for('public.home') }}" class="btn btn-primary mt-3">Ir al Catálogo</a>
+        <div class="display-1 text-muted mb-3 opacity-25"><i class="bi bi-cart-x"></i></div>
+        <h3 class="fw-bold">Tu carrito está vacío</h3>
+        <p class="text-muted mb-4">¡Agrega algunos productos geniales de nuestra colección!</p>
+        <a href="{{ url_for('public.home') }}" class="btn btn-dark mt-2 px-5 py-2 rounded-pill shadow-sm fw-bold">
+            Ir al Catálogo
+        </a>
     </div>
     {% endif %}
 </div>

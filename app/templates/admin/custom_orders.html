@@ -48,45 +48,76 @@
                                 {% if req.reference_image %}
                                 <a href="{{ url_for('static', filename='custom_requests/' + req.reference_image) }}" target="_blank">
                                     <img src="{{ url_for('static', filename='custom_requests/' + req.reference_image) }}" 
-                                         class="rounded shadow-sm" width="50" height="50" style="object-fit: cover; cursor: zoom-in;">
+                                         class="rounded shadow-sm border" width="50" height="50" style="object-fit: cover; cursor: zoom-in;">
                                 </a>
                                 {% else %}
                                 <i class="bi bi-image text-muted fs-4" title="Sin imagen"></i>
                                 {% endif %}
                             </td>
                             <td>
-                                <span class="badge {% if req.status == 'Pendiente' %}bg-warning text-dark{% else %}bg-success{% endif %}">
-                                    {{ req.status }}
-                                </span>
+                                {% if req.status == 'Pendiente' %}
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                {% elif req.status == 'Presupuestado' %}
+                                    <span class="badge bg-info text-dark">Presupuestado</span>
+                                {% elif req.status == 'En Proceso' %}
+                                    <span class="badge bg-primary">En Proceso</span>
+                                {% else %}
+                                    <span class="badge bg-success">Finalizado</span>
+                                {% endif %}
                             </td>
                             <td>
-                                <div class="btn-group btn-group-sm">
+                                <div class="btn-group btn-group-sm shadow-sm">
+                                    <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#modalDetails{{ req.id }}" title="Ver Idea">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+
+                                    <button type="button" class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-gear"></i>
+                                    </button>
+                                    <ul class="dropdown-menu shadow">
+                                        <li><h6 class="dropdown-header">Cambiar Estado</h6></li>
+                                        <li><a class="dropdown-item small" href="{{ url_for('admin.update_custom_status', req_id=req.id, new_status='Presupuestado') }}">Marcar Presupuestado</a></li>
+                                        <li><a class="dropdown-item small" href="{{ url_for('admin.update_custom_status', req_id=req.id, new_status='En Proceso') }}">Marcar En Proceso</a></li>
+                                        <li><a class="dropdown-item small text-success fw-bold" href="{{ url_for('admin.update_custom_status', req_id=req.id, new_status='Finalizado') }}">Marcar Finalizado</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form action="{{ url_for('admin.delete_custom_order', req_id=req.id) }}" method="POST" onsubmit="return confirm('¿Eliminar esta solicitud permanentemente?');">
+                                                <button type="submit" class="dropdown-item small text-danger">Eliminar Registro</button>
+                                            </form>
+                                        </li>
+                                    </ul>
+
                                     <a href="https://wa.me/{{ req.customer_phone }}?text=Hola%20{{ req.customer_name }},%20te%20contacto%20de%20Faigothy%20sobre%20tu%20solicitud%20de%20diseño..." 
-                                       target="_blank" class="btn btn-success" title="Contactar por WhatsApp">
+                                       target="_blank" class="btn btn-success" title="Contactar">
                                         <i class="bi bi-whatsapp"></i>
                                     </a>
-                                    <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#modalDetails{{ req.id }}">
-                                        <i class="bi bi-info-circle"></i>
-                                    </button>
                                 </div>
                             </td>
                         </tr>
 
                         <div class="modal fade" id="modalDetails{{ req.id }}" tabindex="-1">
                             <div class="modal-dialog">
-                                <div class="modal-content">
+                                <div class="modal-content border-0 shadow">
                                     <div class="modal-header bg-dark text-white">
-                                        <h5 class="modal-title">Detalle de la Idea</h5>
+                                        <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Detalle de la Idea</h5>
                                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                                     </div>
-                                    <div class="modal-body">
-                                        <p class="fw-bold mb-1">Descripción del cliente:</p>
-                                        <div class="p-3 bg-light rounded italic">
+                                    <div class="modal-body p-4">
+                                        <p class="fw-bold mb-1 text-muted small text-uppercase">Descripción del cliente:</p>
+                                        <div class="p-3 bg-light rounded border-start border-4 border-warning italic mb-3">
                                             "{{ req.details }}"
                                         </div>
                                         <hr>
-                                        <p class="small text-muted mb-0"><strong>WhatsApp:</strong> {{ req.customer_phone }}</p>
-                                        <p class="small text-muted"><strong>Email:</strong> {{ req.customer_email }}</p>
+                                        <div class="row small">
+                                            <div class="col-6">
+                                                <strong>WhatsApp:</strong><br>
+                                                {{ req.customer_phone }}
+                                            </div>
+                                            <div class="col-6 text-end">
+                                                <strong>Email:</strong><br>
+                                                {{ req.customer_email }}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -94,7 +125,10 @@
 
                         {% else %}
                         <tr>
-                            <td colspan="6" class="py-5 text-muted">Aún no hay solicitudes de diseños personalizados.</td>
+                            <td colspan="6" class="py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                                Aún no hay solicitudes de diseños personalizados.
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>

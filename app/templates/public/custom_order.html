@@ -1,76 +1,119 @@
 {% extends "base.html" %}
-{% block title %}Pedido Personalizado - Faigothy{% endblock %}
+
+{% block title %}Diseño Personalizado - Faigothy{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/public/custom_order.css') }}">
+
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-8">
+            
             <div class="text-center mb-5">
-                <h1 class="fw-bold display-5">Diseña tu Joya Ideal 💎</h1>
-                <p class="text-muted">Cuéntanos tu idea y nosotros la hacemos realidad con los mejores materiales.</p>
+                <i class="bi bi-magic custom-header-icon"></i>
+                <h1 class="fw-bold display-5">Crea tu Joya Única</h1>
+                <p class="text-muted fs-5">
+                    ¿Tienes una idea en mente? Cuéntanos y la haremos realidad. <br>
+                    Trabajamos con materiales de primera calidad.
+                </p>
             </div>
 
-            <form action="{{ url_for('public.custom_order') }}" method="POST" enctype="multipart/form-data" class="card shadow border-0 p-4 p-md-5">
-                
-                <h5 class="fw-bold mb-4 border-bottom pb-2">1. Datos de Contacto</h5>
-                <div class="row g-3 mb-5">
-                    <div class="col-md-6">
-                        <label class="form-label small fw-bold">Nombre Completo</label>
-                        <input type="text" name="name" class="form-control" value="{{ current_user.name if current_user.is_authenticated else '' }}" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label small fw-bold">WhatsApp / Teléfono</label>
-                        <input type="text" name="phone" class="form-control" value="{{ current_user.phone if current_user.is_authenticated else '' }}" placeholder="09xx xxx xxx" required>
-                    </div>
-                    <div class="col-md-12">
-                        <label class="form-label small fw-bold">Correo Electrónico</label>
-                        <input type="email" name="email" class="form-control" value="{{ current_user.email if current_user.is_authenticated else '' }}" required>
-                    </div>
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-body p-4 p-md-5">
+                    
+                    <form action="{{ url_for('public.custom_order') }}" method="POST" enctype="multipart/form-data">
+                        
+                        <h5 class="fw-bold mb-4 text-uppercase small ls-2 text-muted">1. Tus Datos</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control bg-light border-0" id="name" name="name" placeholder="Nombre" 
+                                           value="{{ current_user.name if current_user.is_authenticated else '' }}" required>
+                                    <label for="name">Nombre Completo</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="tel" class="form-control bg-light border-0" id="phone" name="phone" placeholder="Teléfono" 
+                                           value="{{ current_user.phone if current_user.is_authenticated else '' }}" required>
+                                    <label for="phone">WhatsApp / Celular</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input type="email" class="form-control bg-light border-0" id="email" name="email" placeholder="Email" 
+                                           value="{{ current_user.email if current_user.is_authenticated else '' }}" required>
+                                    <label for="email">Correo Electrónico</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-5 opacity-10">
+
+                        <h5 class="fw-bold mb-4 text-uppercase small ls-2 text-muted">2. Materiales Preferidos</h5>
+                        <p class="small text-muted mb-3">Selecciona uno o varios materiales:</p>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-4">
+                                <input type="checkbox" class="btn-check" id="material_stainless_steel" name="material_stainless_steel">
+                                <label class="card material-card text-center p-3 align-items-center justify-content-center" for="material_stainless_steel">
+                                    <div class="icon-box">
+                                        <i class="bi bi-hammer"></i>
+                                    </div>
+                                    <span class="fw-bold small">Acero Inoxidable</span>
+                                </label>
+                            </div>
+
+                            <div class="col-4">
+                                <input type="checkbox" class="btn-check" id="has_natural_stones" name="has_natural_stones">
+                                <label class="card material-card text-center p-3 align-items-center justify-content-center" for="has_natural_stones">
+                                    <div class="icon-box">
+                                        <i class="bi bi-gem"></i>
+                                    </div>
+                                    <span class="fw-bold small">Piedras Naturales</span>
+                                </label>
+                            </div>
+
+                            <div class="col-4">
+                                <input type="checkbox" class="btn-check" id="has_pearls" name="has_pearls">
+                                <label class="card material-card text-center p-3 align-items-center justify-content-center" for="has_pearls">
+                                    <div class="icon-box">
+                                        <i class="bi bi-moisture"></i>
+                                    </div>
+                                    <span class="fw-bold small">Perlas de Río</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase text-muted">3. Cuéntanos tu idea</label>
+                            <textarea class="form-control bg-light border-0 shadow-sm" name="details" rows="5" placeholder="Ej: Quiero un collar con piedras amatista y una cadena dorada fina..." required></textarea>
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="form-label fw-bold small text-uppercase text-muted">¿Tienes una foto de referencia?</label>
+                            <div class="upload-zone text-center p-5">
+                                <input type="file" name="reference_image" id="reference_image" accept="image/*">
+                                <div id="upload-content">
+                                    <i id="upload-icon" class="bi bi-cloud-arrow-up fs-1 mb-2 text-muted"></i>
+                                    <p id="upload-text" class="mb-0 text-muted small">Arrastra tu imagen aquí o haz clic para buscar</p>
+                                    <img id="image-preview" class="upload-preview mx-auto" src="" alt="Vista previa">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-dark btn-lg rounded-pill fw-bold py-3 text-uppercase ls-1 shadow-sm">
+                                Enviar Solicitud <i class="bi bi-send-fill ms-2"></i>
+                            </button>
+                        </div>
+
+                    </form>
                 </div>
-
-                <h5 class="fw-bold mb-4 border-bottom pb-2">2. Materiales Preferidos</h5>
-                <div class="row g-3 mb-5 text-center">
-                    <div class="col-4">
-                        <input type="checkbox" class="btn-check" name="material_stainless_steel" id="mat1" autocomplete="off">
-                        <label class="btn btn-outline-dark w-100 py-3 rounded-4" for="mat1">
-                            <i class="bi bi-shield-check fs-3 d-block mb-1"></i>
-                            <span class="small">Acero Inox</span>
-                        </label>
-                    </div>
-                    <div class="col-4">
-                        <input type="checkbox" class="btn-check" name="has_natural_stones" id="mat2" autocomplete="off">
-                        <label class="btn btn-outline-dark w-100 py-3 rounded-4" for="mat2">
-                            <i class="bi bi-gem fs-3 d-block mb-1"></i>
-                            <span class="small">Piedras Nat.</span>
-                        </label>
-                    </div>
-                    <div class="col-4">
-                        <input type="checkbox" class="btn-check" name="has_pearls" id="mat3" autocomplete="off">
-                        <label class="btn btn-outline-dark w-100 py-3 rounded-4" for="mat3">
-                            <i class="bi bi-water fs-3 d-block mb-1"></i>
-                            <span class="small">Perlas</span>
-                        </label>
-                    </div>
-                </div>
-
-                <h5 class="fw-bold mb-4 border-bottom pb-2">3. Tu Idea y Referencia</h5>
-                <div class="mb-4">
-                    <label class="form-label small fw-bold">Describe lo que tienes en mente</label>
-                    <textarea name="details" class="form-control" rows="4" placeholder="Ej: Quiero un collar de 45cm con una piedra amatista central..." required></textarea>
-                </div>
-
-                <div class="mb-5">
-                    <label class="form-label small fw-bold">Foto de Referencia (Opcional)</label>
-                    <input type="file" name="reference_image" class="form-control" accept="image/*">
-                    <div class="form-text">Si tienes un dibujo o una foto de algo similar, súbela aquí.</div>
-                </div>
-
-                <button type="submit" class="btn btn-dark btn-lg w-100 py-3 rounded-pill shadow">
-                    ENVIAR SOLICITUD DE DISEÑO <i class="bi bi-stars ms-2"></i>
-                </button>
-
-            </form>
+            </div>
         </div>
     </div>
 </div>
+
+<script src="{{ url_for('static', filename='js/public/custom_order.js') }}"></script>
 {% endblock %}

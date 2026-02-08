@@ -4,9 +4,9 @@ from . import db
 from flask import current_app
 from itsdangerous import URLSafeTimedSerializer as Serializer
 
-# TABLAS INTERMEDIAS
+# TABLAS INTERMEDIAS (Many-to-Many)
 
-# Favoritos
+# Favoritos: Relaciona Usuarios con Productos
 favorites = db.Table('favorites',
     db.Column('user_id', db.Integer, db.ForeignKey('users.id'), primary_key=True),
     db.Column('product_id', db.Integer, db.ForeignKey('products.id'), primary_key=True)
@@ -24,19 +24,27 @@ product_sizes = db.Table('product_sizes',
     db.Column('size_id', db.Integer, db.ForeignKey('sizes.id'), primary_key=True)
 )
 
+
 # MODELOS DE ATRIBUTOS
 
 class Color(db.Model):
     __tablename__ = 'colors'
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(30), unique=True, nullable=False) # Ej: Dorado, Plata, Esmeralda
+    name = db.Column(db.String(30), unique=True, nullable=False) # Ej: Dorado, Plata
+
+    def __repr__(self):
+        return f'<Color {self.name}>'
 
 class Size(db.Model):
     __tablename__ = 'sizes'
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(20), unique=True, nullable=False) # Ej: Talla 6, Talla 7, Ajustable
+    name = db.Column(db.String(20), unique=True, nullable=False) # Ej: Talla 6, Ajustable
 
-# MODELOS PRINCIPALES 
+    def __repr__(self):
+        return f'<Size {self.name}>'
+
+
+# MODELOS PRINCIPALES
 
 class Category(db.Model):
     __tablename__ = 'categories'
@@ -56,8 +64,11 @@ class User(UserMixin, db.Model):
     phone = db.Column(db.String(20), nullable=True)
     image_file = db.Column(db.String(20), nullable=False, default='default_profile.jpg')
     is_admin = db.Column(db.Boolean, default=False)
+    
+    # Relaciones
     favorites = db.relationship('Product', secondary=favorites, lazy='subquery',
                                 backref=db.backref('favorited_by', lazy=True))
+    custom_requests = db.relationship('CustomOrder', backref='user', lazy=True) # Conectado a CustomOrder
     
     def get_reset_token(self):
         s = Serializer(current_app.config['SECRET_KEY'])
@@ -78,16 +89,15 @@ class Product(db.Model):
     name = db.Column(db.String(100), nullable=False)
     description = db.Column(db.Text, nullable=True)
     price = db.Column(db.Float, nullable=False)
-    image_file = db.Column(db.String(100), nullable=False, default='default.jpg')
+    image_file = db.Column(db.String(100), nullable=False, default='default.jpg') # Imagen Principal
     stock = db.Column(db.Integer, default=0, nullable=False)
-    
-    # Campo para modelos/colecciones
-    model_type = db.Column(db.String(50), nullable=True) # Ej: Colección "Elegance"
+    model_type = db.Column(db.String(50), nullable=True) # Colección
     
     category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=True)
-    reviews = db.relationship('Review', backref='product', lazy=True, cascade="all, delete-orphan")
     
-    # Relaciones con variaciones
+    # Relaciones
+    images = db.relationship('ProductImage', backref='product', lazy=True, cascade="all, delete-orphan")
+    reviews = db.relationship('Review', backref='product', lazy=True, cascade="all, delete-orphan")
     colors = db.relationship('Color', secondary=product_colors, backref='products')
     sizes = db.relationship('Size', secondary=product_sizes, backref='products')
 
@@ -95,34 +105,41 @@ class Product(db.Model):
     def is_available(self):
         return self.stock > 0
 
+    def __repr__(self):
+        return f'<Product {self.name}>'
+
+class ProductImage(db.Model):
+    """Modelo para la galería de imágenes adicionales de un producto"""
+    __tablename__ = 'product_images'
+    id = db.Column(db.Integer, primary_key=True)
+    image_file = db.Column(db.String(100), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
+
+# SISTEMA DE PEDIDOS
+
 class Order(db.Model):
     __tablename__ = 'orders'
     id = db.Column(db.Integer, primary_key=True)
     date_ordered = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     status = db.Column(db.String(20), nullable=False, default='Pendiente')
     
-    # Datos Cliente (Registrado o Invitado)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True) # Ahora es Opcional
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
     customer_name = db.Column(db.String(100), nullable=False)
     customer_email = db.Column(db.String(100), nullable=False)
     customer_phone = db.Column(db.String(20), nullable=False)
     
-    # Envío y Mapa
     shipping_address = db.Column(db.String(200), nullable=False)
     shipping_notes = db.Column(db.Text, nullable=True)
     latitude = db.Column(db.Float, nullable=True)
     longitude = db.Column(db.Float, nullable=True)
     
-    # Pago
     payment_method = db.Column(db.String(50), nullable=False)
-    payment_receipt = db.Column(db.String(100), nullable=True) # Foto del comprobante
+    payment_receipt = db.Column(db.String(100), nullable=True) 
     
-    # Finanzas
     discount_amount = db.Column(db.Float, default=0.0) 
     coupon_code = db.Column(db.String(20), nullable=True) 
 
-    user = db.relationship('User', backref=db.backref('orders', lazy=True))
-    items = db.relationship('OrderItem', backref='order', lazy=True)
+    items = db.relationship('OrderItem', backref='order', lazy=True, cascade="all, delete-orphan")
 
     @property
     def total_price(self):
@@ -135,8 +152,6 @@ class OrderItem(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     quantity = db.Column(db.Integer, nullable=False)
     price_at_purchase = db.Column(db.Float, nullable=False)
-    
-    # Guardamos la elección exacta de la compra
     selected_color = db.Column(db.String(30), nullable=True)
     selected_size = db.Column(db.String(20), nullable=True)
     
@@ -148,6 +163,8 @@ class OrderItem(db.Model):
     def subtotal(self):
         return self.quantity * self.price_at_purchase
 
+# SOCIAL Y MARKETING
+
 class Review(db.Model):
     __tablename__ = 'reviews' 
     id = db.Column(db.Integer, primary_key=True)
@@ -156,7 +173,7 @@ class Review(db.Model):
     date_posted = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
-    author = db.relationship('User', backref=db.backref('reviews', lazy=True))
+    author = db.relationship('User', backref=db.backref('user_reviews', lazy=True))
 
 class Coupon(db.Model):
     __tablename__ = 'coupons'
@@ -172,25 +189,29 @@ class StockLog(db.Model):
     change = db.Column(db.Integer, nullable=False)
     reason = db.Column(db.String(100), nullable=False)
     product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
-    product = db.relationship('Product', backref=db.backref('logs', lazy=True, order_by="desc(StockLog.date)"))
+    
+    # --- AQUÍ ESTÁ EL CAMBIO ---
+    # Agregamos cascade="all, delete-orphan" para evitar errores al borrar productos
+    product = db.relationship('Product', backref=db.backref('logs', lazy=True, cascade="all, delete-orphan", order_by="desc(StockLog.date)"))
 
-# MODELO DE PEDIDOS PERSONALIZADOS
+# PEDIDOS PERSONALIZADOS
+
 class CustomOrder(db.Model):
     __tablename__ = 'custom_orders'
     id = db.Column(db.Integer, primary_key=True)
     date_requested = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     
-    # Datos Cliente
+    # Opcional: Relación con usuario registrado
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    
     customer_name = db.Column(db.String(100), nullable=False)
     customer_email = db.Column(db.String(100), nullable=False)
     customer_phone = db.Column(db.String(20), nullable=False)
     
-    # Detalles del Pedido
     material_stainless_steel = db.Column(db.Boolean, default=False)
     has_natural_stones = db.Column(db.Boolean, default=False)
     has_pearls = db.Column(db.Boolean, default=False)
     details = db.Column(db.Text, nullable=True)
     
-    # Imagen de Referencia
     reference_image = db.Column(db.String(100), nullable=True)
-    status = db.Column(db.String(20), default='Pendiente') # Pendiente, Presupuestado, En proceso, Terminado
+    status = db.Column(db.String(20), default='Pendiente')

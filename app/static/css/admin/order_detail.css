@@ -1,0 +1,32 @@
+/* Estilo del Mapa para Administración */
+#admin-map {
+    height: 500px;
+    width: 100%;
+    z-index: 1;
+}
+
+/* Comprobante de Pago */
+.receipt-preview {
+    max-height: 250px;
+    object-fit: contain;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.receipt-preview:hover {
+    transform: scale(1.02);
+}
+
+/* Tipografía Logística */
+.text-uppercase.small {
+    letter-spacing: 0.5px;
+}
+
+/* Ajustes de bordes y tarjetas */
+.card-header {
+    border-bottom: 0;
+}
+
+.list-group-item {
+    border-color: rgba(0,0,0,0.05);
+}

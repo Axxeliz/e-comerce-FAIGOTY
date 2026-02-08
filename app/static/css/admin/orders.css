@@ -1,0 +1,111 @@
+/* --- BARRA DE FILTROS (NUEVO) --- */
+.btn {
+    transition: all 0.2s ease-in-out;
+    border-width: 1px;
+}
+
+/* Efecto al pasar el mouse sobre los filtros */
+.btn:hover {
+    transform: translateY(-2px); /* Se eleva un poquito */
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Estado activo (cuando el botón está "presionado") */
+.btn.btn-dark, 
+.btn.btn-warning, 
+.btn.btn-info, 
+.btn.btn-success, 
+.btn.btn-danger {
+    box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+    border-color: transparent;
+}
+
+/* --- TABLA PRINCIPAL --- */
+.table {
+    border-collapse: separate; /* Permite bordes redondeados si quisieras */
+    border-spacing: 0;
+}
+
+.table thead th {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    border-bottom: 0;
+    background-color: #212529; /* Dark */
+    color: white;
+    border-top: none;
+}
+
+.table tbody td {
+    vertical-align: middle;
+    padding: 1rem 0.5rem;
+    border-bottom: 1px solid #f2f2f2;
+}
+
+/* Fila de la tabla al pasar el mouse */
+.table-hover tbody tr:hover {
+    background-color: #f8f9fa;
+    transition: background-color 0.2s ease;
+}
+
+/* --- BADGES (ETIQUETAS) --- */
+.badge {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 0.5em 0.8em;
+}
+
+/* Estilos sutiles para los estados */
+.bg-primary-subtle { background-color: #cfe2ff; color: #084298; }
+.bg-success-subtle { background-color: #d1e7dd; color: #0f5132; }
+.bg-warning-subtle { background-color: #fff3cd; color: #664d03; }
+.bg-danger-subtle  { background-color: #f8d7da; color: #842029; }
+.bg-info-subtle    { background-color: #cff4fc; color: #055160; }
+
+/* --- MODAL DE DETALLES --- */
+.modal-header {
+    border-bottom: 1px solid #dee2e6;
+    background-color: #f8f9fa;
+}
+
+.modal-footer {
+    background-color: #f8f9fa;
+}
+
+.section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #6c757d;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+/* Lista de productos dentro del modal */
+.product-item {
+    border: none;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.product-item:last-child {
+    border-bottom: none;
+}
+
+/* Efecto Zoom en Comprobante */
+.hover-zoom {
+    transition: transform 0.3s ease;
+    cursor: pointer;
+}
+
+.hover-zoom:hover {
+    transform: scale(1.05);
+}
+
+/* Ajuste para el botón de acciones */
+.btn-group .dropdown-menu {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}

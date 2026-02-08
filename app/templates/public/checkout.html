@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Finalizar Compra{% endblock %}
+{% block title %}Finalizar Compra - Faigothy{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/public/checkout.css') }}">
 
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-10">
             
             <div class="text-center mb-5">
-                <h2 class="fw-bold text-uppercase">Finalizar Compra</h2>
+                <h2 class="fw-bold text-uppercase ls-1">Finalizar Compra</h2>
                 <div class="d-flex justify-content-center mt-4">
-                    <div id="step-1-indicator" class="px-4 py-2 border-bottom border-4 border-primary fw-bold">1. Envío</div>
+                    <div id="step-1-indicator" class="px-4 py-2 border-bottom border-4 border-dark fw-bold">1. Envío</div>
                     <div id="step-2-indicator" class="px-4 py-2 border-bottom border-4 text-muted">2. Pago</div>
                 </div>
             </div>
@@ -22,29 +23,29 @@
                     <div class="row g-4">
                         <div class="col-md-5">
                             <div class="card shadow-sm border-0 p-4 h-100">
-                                <h5 class="fw-bold mb-4"><i class="bi bi-person-lines-fill"></i> Tus Datos</h5>
+                                <h5 class="fw-bold mb-4"><i class="bi bi-person-lines-fill me-2"></i> Tus Datos</h5>
                                 
                                 <div class="mb-3">
-                                    <label class="form-label small text-muted">Nombre y Apellido</label>
+                                    <label class="form-label small fw-bold text-muted text-uppercase">Nombre y Apellido</label>
                                     <input type="text" name="customer_name" class="form-control" 
                                            value="{{ current_user.name if current_user.is_authenticated else '' }}" required>
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="form-label small text-muted">Correo Electrónico</label>
+                                    <label class="form-label small fw-bold text-muted text-uppercase">Correo Electrónico</label>
                                     <input type="email" name="customer_email" class="form-control" 
                                            value="{{ current_user.email if current_user.is_authenticated else '' }}" required>
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="form-label small text-muted">Número de Teléfono</label>
+                                    <label class="form-label small fw-bold text-muted text-uppercase">Número de Teléfono</label>
                                     <input type="text" name="customer_phone" class="form-control" 
                                            value="{{ current_user.phone if current_user.is_authenticated else '' }}" 
                                            placeholder="Ej: 0981 123 456" required>
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="form-label small text-muted">Referencia / Notas de Envío</label>
+                                    <label class="form-label small fw-bold text-muted text-uppercase">Referencia de Envío</label>
                                     <textarea name="shipping_notes" class="form-control" rows="3" placeholder="Ej: Portón verde, frente a la plaza..."></textarea>
                                 </div>
                             </div>
@@ -52,13 +53,13 @@
 
                         <div class="col-md-7">
                             <div class="card shadow-sm border-0 p-4 h-100">
-                                <h5 class="fw-bold mb-2"><i class="bi bi-geo-alt-fill text-danger"></i> Ubicación en el Mapa</h5>
-                                <p class="small text-muted mb-3">Mueve el pin rojo hasta tu ubicación exacta para facilitar el delivery.</p>
+                                <h5 class="fw-bold mb-2"><i class="bi bi-geo-alt-fill text-danger me-2"></i> Ubicación de Entrega</h5>
+                                <p class="small text-muted mb-3">Mueve el pin rojo hasta tu casa para que el delivery llegue sin problemas.</p>
                                 
-                                <div id="map" style="height: 350px; width: 100%; border-radius: 10px;" class="border shadow-inner"></div>
+                                <div id="map" class="border shadow-inner"></div>
                                 
                                 <div class="mt-3">
-                                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="getLocation()">
+                                    <button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-3" onclick="getLocation()">
                                         <i class="bi bi-crosshair"></i> Usar mi ubicación actual
                                     </button>
                                 </div>
@@ -71,7 +72,9 @@
                     </div>
 
                     <div class="text-end mt-4">
-                        <button type="button" class="btn btn-dark btn-lg px-5" onclick="goToStep(2)">Siguiente Paso <i class="bi bi-arrow-right"></i></button>
+                        <button type="button" class="btn btn-dark btn-lg px-5 rounded-pill" onclick="goToStep(2)">
+                            Siguiente Paso <i class="bi bi-arrow-right ms-2"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -79,68 +82,68 @@
                     <div class="row g-4">
                         <div class="col-md-6">
                             <div class="card shadow-sm border-0 p-4">
-                                <h5 class="fw-bold mb-4">Elige tu Método de Pago</h5>
+                                <h5 class="fw-bold mb-4">Método de Pago</h5>
                                 
-                                <div class="form-check p-3 border rounded mb-3">
-                                    <input class="form-check-input" type="radio" name="payment_method" id="pago_recepcion" value="Contraentrega (Efectivo/Transferencia)" checked>
+                                <div class="form-check p-3 border rounded-3 mb-3">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="pago_recepcion" value="Contraentrega" checked>
                                     <label class="form-check-label ms-2" for="pago_recepcion">
                                         <span class="d-block fw-bold">Contraentrega</span>
-                                        <small class="text-muted">Pagas al recibir tu pedido (Efectivo o Transferencia).</small>
+                                        <small class="text-muted">Pagas al recibir (Efectivo o Transferencia).</small>
                                     </label>
                                 </div>
 
-                                <div class="form-check p-3 border rounded">
-                                    <input class="form-check-input" type="radio" name="payment_method" id="pago_sipap" value="Transferencia SIPAP Bancaria">
+                                <div class="form-check p-3 border rounded-3">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="pago_sipap" value="Transferencia SIPAP">
                                     <label class="form-check-label ms-2" for="pago_sipap">
-                                        <span class="d-block fw-bold">Transferencia SIPAP (Pre-pago)</span>
-                                        <small class="text-muted">Realizas la transferencia antes del envío y envías el comprobante.</small>
+                                        <span class="d-block fw-bold">Transferencia SIPAP</span>
+                                        <small class="text-muted">Realizas el pago antes del envío.</small>
                                     </label>
                                 </div>
 
-                                <div id="sipap-data" class="alert alert-light border mt-3" style="display: none;">
-                                    <p class="small mb-0"><strong>Banco:</strong> Itaú</p>
-                                    <p class="small mb-0"><strong>Titular:</strong> Faigothy</p>
-                                    <p class="small mb-0"><strong>Cuenta:</strong> 12345678</p>
-                                    <p class="small mb-0"><strong>RUC:</strong> 8000000-1</p>
+                                <div id="sipap-data" class="alert alert-light border mt-3 small" style="display: none;">
+                                    <p class="mb-1"><strong>Banco:</strong> Itaú</p>
+                                    <p class="mb-1"><strong>Titular:</strong> Faigothy Joyas</p>
+                                    <p class="mb-1"><strong>Cuenta:</strong> 12345678</p>
+                                    <p class="mb-0"><strong>RUC:</strong> 8000000-1</p>
                                 </div>
                             </div>
                         </div>
 
                         <div class="col-md-6">
-                            <div class="card shadow-sm border-0 p-4 bg-white">
-                                <h5 class="fw-bold mb-4">Resumen de Compra</h5>
+                            <div class="card shadow-sm border-0 p-4 bg-light bg-opacity-50">
+                                <h5 class="fw-bold mb-4">Resumen de tu Pedido</h5>
                                 <div class="table-responsive">
-                                    <table class="table table-sm">
+                                    <table class="table table-sm table-borderless">
                                         <tbody>
                                             {% for item in cart_products %}
                                             <tr>
                                                 <td>{{ item.qty }}x {{ item.product.name }}</td>
-                                                <td class="text-end">${{ item.product.price * item.qty }}</td>
+                                                <td class="text-end text-muted">Gs. {{ "{:,.0f}".format(item.product.price * item.qty).replace(',', '.') }}</td>
                                             </tr>
                                             {% endfor %}
                                             <tr class="border-top">
-                                                <td class="pt-2">Subtotal</td>
-                                                <td class="text-end pt-2">${{ final_total + (discount or 0) }}</td>
+                                                <td class="pt-3">Subtotal</td>
+                                                <td class="text-end pt-3 text-muted">Gs. {{ "{:,.0f}".format(final_total + (discount or 0)).replace(',', '.') }}</td>
                                             </tr>
                                             {% if discount %}
                                             <tr class="text-success">
                                                 <td>Descuento</td>
-                                                <td class="text-end">-${{ discount }}</td>
+                                                <td class="text-end">-Gs. {{ "{:,.0f}".format(discount).replace(',', '.') }}</td>
                                             </tr>
                                             {% endif %}
-                                            <tr class="fs-4 fw-bold text-primary">
-                                                <td>Total</td>
-                                                <td class="text-end">${{ final_total }}</td>
+                                            <tr class="fs-4 fw-bold text-dark">
+                                                <td class="pt-2">Total</td>
+                                                <td class="text-end pt-2 text-primary">Gs. {{ "{:,.0f}".format(final_total).replace(',', '.') }}</td>
                                             </tr>
                                         </tbody>
                                     </table>
                                 </div>
                                 
                                 <div class="mt-4">
-                                    <button type="submit" class="btn btn-success btn-lg w-100 rounded-pill py-3">
-                                        CONFIRMAR PEDIDO <i class="bi bi-check-circle"></i>
+                                    <button type="submit" class="btn btn-dark btn-lg w-100 rounded-pill py-3 fw-bold">
+                                        CONFIRMAR PEDIDO <i class="bi bi-check-circle ms-2"></i>
                                     </button>
-                                    <button type="button" class="btn btn-link btn-sm w-100 text-muted mt-2" onclick="goToStep(1)">
+                                    <button type="button" class="btn btn-link btn-sm w-100 text-muted mt-2 text-decoration-none" onclick="goToStep(1)">
                                         <i class="bi bi-chevron-left"></i> Volver a ubicación
                                     </button>
                                 </div>
@@ -155,11 +158,5 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ url_for('static', filename='js/checkout.js') }}"></script>
-
-<style>
-    .product-card-hover:hover { transform: none; } 
-    #map:active { cursor: grabbing; }
-    .shadow-inner { box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06); }
-</style>
+<script src="{{ url_for('static', filename='js/public/checkout.js') }}"></script>
 {% endblock %}

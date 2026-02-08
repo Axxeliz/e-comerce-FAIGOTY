@@ -1,0 +1,70 @@
+/* --- ANIMACIÓN COMPARTIDA --- */
+@keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    80% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); }
+}
+
+.animate-pop {
+    animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    color: #198754; /* Verde Éxito */
+    display: inline-block;
+}
+
+/* --- TAMAÑOS DE ÍCONOS --- */
+.success-icon-container {
+    margin-bottom: 1.5rem;
+}
+
+/* Ícono gigante del título */
+.icon-lg {
+    font-size: 5rem; 
+}
+
+/* Ícono mediano para el comprobante */
+.icon-md {
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+/* --- TARJETA DE DATOS BANCARIOS --- */
+.bank-info-card {
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+}
+
+.text-price {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #0d6efd;
+    letter-spacing: -0.5px;
+}
+
+/* --- ZONA DE CARGA --- */
+.upload-box {
+    border: 2px dashed #dee2e6;
+    border-radius: 15px;
+    background-color: #fff;
+    transition: all 0.3s ease;
+}
+
+.upload-box:hover {
+    border-color: #adb5bd;
+    background-color: #fcfcfc;
+}
+
+/* Contenedor de éxito de carga (Nuevo estilo) */
+.upload-success-box {
+    background-color: #d1e7dd;
+    border: 1px solid #badbcc;
+    border-radius: 15px;
+    padding: 2rem;
+    text-align: center;
+}
+
+/* --- BOTONES --- */
+.btn-dark:hover, .btn-outline-dark:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}   

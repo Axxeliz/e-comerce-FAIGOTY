@@ -1,0 +1,54 @@
+/* --- TABLA DE CARRITO --- */
+.table thead th {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    padding: 1rem;
+}
+
+.table tbody td {
+    padding: 1.5rem 1rem;
+    vertical-align: middle;
+}
+
+.table img {
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* --- BADGES --- */
+.badge {
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    padding: 0.5em 0.8em;
+}
+
+/* --- TARJETA DE RESUMEN (CORRECCIÓN VISUAL) --- */
+.cart-sticky-summary {
+    position: -webkit-sticky; /* Para Safari */
+    position: sticky;
+    top: 20px;       /* Margen superior al flotar */
+    z-index: 1;      /* IMPORTANTE: Bajamos el nivel para que no tape al footer */
+}
+
+.card-title {
+    letter-spacing: -0.5px;
+}
+
+/* Input de cupón */
+.input-group .form-control:focus {
+    border-color: #212529;
+    box-shadow: none;
+}
+
+/* Botón eliminar */
+.btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* --- ESTADO VACÍO --- */
+.display-1 {
+    font-size: 6rem;
+}

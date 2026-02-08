@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileField, FileAllowed
-from wtforms import StringField, PasswordField, SubmitField, BooleanField, FloatField, TextAreaField, IntegerField, SelectField 
+from wtforms import StringField, PasswordField, SubmitField, BooleanField, FloatField, TextAreaField, IntegerField, SelectField, SelectMultipleField, widgets
 from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError
 from flask_login import current_user # <--- IMPORTANTE: Necesario para validar al editar perfil
 from app.models import User
@@ -51,17 +51,16 @@ class UpdateAccountForm(FlaskForm):
 # FORMULARIO DE PRODUCTOS
 class ProductForm(FlaskForm):
     name = StringField('Nombre del Producto', validators=[DataRequired()])
-    price = FloatField('Precio', validators=[DataRequired()])
-    stock = IntegerField('Stock Inicial', validators=[DataRequired()])
+    price = FloatField('Precio (Gs.)', validators=[DataRequired()])
     description = TextAreaField('Descripción', validators=[DataRequired()])
-    
-    # Menú desplegable. 'coerce=int' convierte la selección en un número ID
-    category = SelectField('Categoría', coerce=int, validators=[DataRequired()])
-    
-    image = FileField('Imagen del Producto', validators=[
-        FileAllowed(['jpg', 'png', 'jpeg'], 'Solo imágenes JPG o PNG!')
-    ])
-    
+    stock = IntegerField('Cantidad en Stock', validators=[DataRequired()])
+    # Colección
+    model_type = StringField('Modelo / Colección (Opcional)')
+    # Selectores Múltiples (Se llenarán dinámicamente en la ruta)
+    colors = SelectMultipleField('Colores Disponibles', coerce=int)
+    sizes = SelectMultipleField('Tallas Disponibles', coerce=int)
+    category = SelectField('Categoría', coerce=int)
+    image = FileField('Imagen Principal', validators=[FileAllowed(['jpg', 'png', 'jpeg'])])
     submit = SubmitField('Guardar Producto')
 
 # FORMULARIO DE RESEÑAS

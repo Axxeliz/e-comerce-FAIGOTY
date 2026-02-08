@@ -1,0 +1,73 @@
+.ls-2 { letter-spacing: 2px; }
+
+/* Botones de Navegación del Carousel y Favoritos */
+.wishlist-float-btn, .carousel-nav-btn {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(8px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    border: none;
+}
+
+.wishlist-float-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 45px;
+    height: 45px;
+    font-size: 1.2rem;
+    z-index: 20;
+}
+
+.carousel-nav-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+}
+
+.wishlist-float-btn:hover, .carousel-nav-btn:hover {
+    background: #fff;
+    transform: scale(1.1);
+}
+
+.wishlist-float-btn:hover { color: #dc3545; }
+
+/* Ajuste de flechas de Bootstrap */
+.carousel-control-prev, .carousel-control-next {
+    width: 10%;
+    opacity: 1; /* Para que se vean nuestros botones custom */
+}
+
+/* Título y Texto */
+.clickable-title {
+    cursor: pointer;
+    transition: opacity 0.2s;
+    line-height: 1.1;
+    word-wrap: break-word;
+}
+
+.clickable-title:hover { opacity: 0.7; }
+
+.description-text {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    transition: all 0.3s ease;
+}
+
+.description-text.expanded {
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .clickable-title { font-size: 1.5rem !important; }
+}

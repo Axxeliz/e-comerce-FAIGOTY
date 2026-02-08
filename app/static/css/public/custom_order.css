@@ -1,0 +1,101 @@
+/* --- ENCABEZADO --- */
+.custom-header-icon {
+    font-size: 3rem;
+    color: #333;
+    margin-bottom: 1rem;
+}
+
+/* --- TARJETAS DE SELECCIÓN DE MATERIAL (CHECKBOX HACK) --- */
+/* Ocultamos el checkbox real */
+.btn-check {
+    position: absolute;
+    clip: rect(0,0,0,0);
+    pointer-events: none;
+}
+
+/* Estilo base de la tarjeta (label) */
+.material-card {
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    border: 2px solid #e9ecef;
+    background-color: #fff;
+    height: 100%;
+}
+
+.material-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    border-color: #dee2e6;
+}
+
+/* Estilo cuando está SELECCIONADO (Checked) */
+.btn-check:checked + .material-card {
+    border-color: #000;
+    background-color: #f8f9fa;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.btn-check:checked + .material-card .icon-box {
+    color: #000;
+    background-color: #fff;
+    border: 1px solid #000;
+}
+
+/* Icono dentro de la tarjeta */
+.icon-box {
+    font-size: 2rem;
+    color: #adb5bd;
+    margin-bottom: 1rem;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f9fa;
+    transition: all 0.3s ease;
+}
+
+/* --- ZONA DE CARGA DE IMAGEN --- */
+.upload-zone {
+    border: 2px dashed #ced4da;
+    border-radius: 12px;
+    background-color: #fdfdfd;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.upload-zone:hover {
+    border-color: #000;
+    background-color: #f4f4f4;
+}
+
+.upload-zone input[type="file"] {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.upload-preview {
+    display: none; /* Se muestra con JS */
+    max-height: 200px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-top: 1rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* --- FORMULARIO GENERAL --- */
+.form-floating > .form-control:focus {
+    box-shadow: none;
+    border-color: #000;
+}
+
+.form-floating > label {
+    color: #6c757d;
+}

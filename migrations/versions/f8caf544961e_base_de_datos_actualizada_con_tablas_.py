@@ -1,8 +1,8 @@
 """Base de datos actualizada con tablas extras
 
-Revision ID: 5de196b41847
+Revision ID: f8caf544961e
 Revises: 
-Create Date: 2026-02-07 18:22:22.747415
+Create Date: 2026-02-08 04:34:09.842924
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '5de196b41847'
+revision = 'f8caf544961e'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -38,20 +38,6 @@ def upgrade():
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('code')
     )
-    op.create_table('custom_orders',
-    sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('date_requested', sa.DateTime(), nullable=False),
-    sa.Column('customer_name', sa.String(length=100), nullable=False),
-    sa.Column('customer_email', sa.String(length=100), nullable=False),
-    sa.Column('customer_phone', sa.String(length=20), nullable=False),
-    sa.Column('material_stainless_steel', sa.Boolean(), nullable=True),
-    sa.Column('has_natural_stones', sa.Boolean(), nullable=True),
-    sa.Column('has_pearls', sa.Boolean(), nullable=True),
-    sa.Column('details', sa.Text(), nullable=True),
-    sa.Column('reference_image', sa.String(length=100), nullable=True),
-    sa.Column('status', sa.String(length=20), nullable=True),
-    sa.PrimaryKeyConstraint('id')
-    )
     op.create_table('sizes',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('name', sa.String(length=20), nullable=False),
@@ -69,6 +55,22 @@ def upgrade():
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('email')
     )
+    op.create_table('custom_orders',
+    sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('date_requested', sa.DateTime(), nullable=False),
+    sa.Column('user_id', sa.Integer(), nullable=True),
+    sa.Column('customer_name', sa.String(length=100), nullable=False),
+    sa.Column('customer_email', sa.String(length=100), nullable=False),
+    sa.Column('customer_phone', sa.String(length=20), nullable=False),
+    sa.Column('material_stainless_steel', sa.Boolean(), nullable=True),
+    sa.Column('has_natural_stones', sa.Boolean(), nullable=True),
+    sa.Column('has_pearls', sa.Boolean(), nullable=True),
+    sa.Column('details', sa.Text(), nullable=True),
+    sa.Column('reference_image', sa.String(length=100), nullable=True),
+    sa.Column('status', sa.String(length=20), nullable=True),
+    sa.ForeignKeyConstraint(['user_id'], ['users.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
     op.create_table('orders',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('date_ordered', sa.DateTime(), nullable=False),
@@ -82,6 +84,7 @@ def upgrade():
     sa.Column('latitude', sa.Float(), nullable=True),
     sa.Column('longitude', sa.Float(), nullable=True),
     sa.Column('payment_method', sa.String(length=50), nullable=False),
+    sa.Column('payment_receipt', sa.String(length=100), nullable=True),
     sa.Column('discount_amount', sa.Float(), nullable=True),
     sa.Column('coupon_code', sa.String(length=20), nullable=True),
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ),
@@ -125,6 +128,13 @@ def upgrade():
     sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
     sa.PrimaryKeyConstraint('product_id', 'color_id')
     )
+    op.create_table('product_images',
+    sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('image_file', sa.String(length=100), nullable=False),
+    sa.Column('product_id', sa.Integer(), nullable=False),
+    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
     op.create_table('product_sizes',
     sa.Column('product_id', sa.Integer(), nullable=False),
     sa.Column('size_id', sa.Integer(), nullable=False),
@@ -160,14 +170,15 @@ def downgrade():
     op.drop_table('stock_logs')
     op.drop_table('reviews')
     op.drop_table('product_sizes')
+    op.drop_table('product_images')
     op.drop_table('product_colors')
     op.drop_table('order_items')
     op.drop_table('favorites')
     op.drop_table('products')
     op.drop_table('orders')
+    op.drop_table('custom_orders')
     op.drop_table('users')
     op.drop_table('sizes')
-    op.drop_table('custom_orders')
     op.drop_table('coupons')
     op.drop_table('colors')
     op.drop_table('categories')

@@ -1,0 +1,90 @@
+/* --- UTILIDADES --- */
+.ls-1 { 
+    letter-spacing: 1px; 
+}
+
+/* --- TARJETAS DE MÉTRICAS (KPIs) --- */
+.card h3 {
+    font-size: 2rem;
+    margin-top: 5px;
+    letter-spacing: -1px;
+}
+
+.card small {
+    letter-spacing: 0.5px;
+    font-weight: 700;
+}
+
+/* Efecto sutil al pasar el mouse por las métricas */
+.card.shadow-sm {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card.shadow-sm:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+}
+
+/* --- GRÁFICO DE VENTAS --- */
+.card-header {
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+#salesChart {
+    width: 100% !important;
+    max-height: 250px;
+}
+
+/* --- TABLA DE ÚLTIMOS PEDIDOS --- */
+.table thead th {
+    background-color: #f8f9fa;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    color: #6c757d;
+    padding: 12px 8px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.table tbody td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+/* Badges de estado personalizados */
+.badge {
+    padding: 0.5em 0.8em;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+/* --- LISTA DE STOCK RECIENTE --- */
+.img-product-dash {
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    transition: transform 0.2s;
+}
+
+.list-group-item {
+    transition: background-color 0.2s;
+}
+
+.list-group-item:hover {
+    background-color: #fcfcfc;
+}
+
+.list-group-item .fw-bold {
+    color: #333;
+    display: block;
+}
+
+/* --- RESPONSIVIDAD --- */
+@media (max-width: 768px) {
+    .card h3 {
+        font-size: 1.5rem;
+    }
+    
+    .h2 {
+        font-size: 1.5rem;
+    }
+}
