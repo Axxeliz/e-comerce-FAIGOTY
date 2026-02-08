@@ -1,42 +1,44 @@
 {% extends "base.html" %}
-{% block title %}Inicio{% endblock %}
+
+{% block title %}Inicio - Faigothy{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/public/home.css') }}">
 
-<div id="carouselExampleIndicators" class="carousel slide mb-5 shadow rounded overflow-hidden" data-bs-ride="carousel">
+<div id="mainCarousel" class="carousel slide mb-5 shadow rounded-4 overflow-hidden" data-bs-ride="carousel" data-bs-interval="3000">
     <div class="carousel-indicators">
-        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1" aria-label="Slide 2"></button>
-        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="2"></button>
     </div>
     <div class="carousel-inner">
         <div class="carousel-item active">
-            <img src="https://placehold.co/1200x400/212529/FFF?text=Bienvenido+a+FAIGOTY&font=roboto" class="d-block w-100" alt="Bienvenida" style="height: 400px; object-fit: cover;">
+            <img src="https://placehold.co/1200x500/1a1a1a/FFF?text=Nueva+Coleccion+Goth&font=playfair" class="d-block w-100" alt="Bienvenida" style="height: 500px; object-fit: cover;">
             <div class="carousel-caption d-none d-md-block">
-                <h2 class="fw-bold">La Mejor Tecnología</h2>
-                <p class="fs-5">Encuentra los componentes que necesitas para tu PC.</p>
+                <h2 class="fw-bold brand-font display-4">Descubre tu Esencia</h2>
+                <p class="fs-5 font-monospace">Joyas únicas para almas únicas.</p>
             </div>
         </div>
         <div class="carousel-item">
-            <img src="https://placehold.co/1200x400/0d6efd/FFF?text=Ofertas+Especiales&font=roboto" class="d-block w-100" alt="Ofertas" style="height: 400px; object-fit: cover;">
+            <img src="https://placehold.co/1200x500/4a4a4a/FFF?text=Ofertas+Especiales&font=playfair" class="d-block w-100" alt="Ofertas" style="height: 500px; object-fit: cover;">
             <div class="carousel-caption d-none d-md-block">
-                <h2 class="fw-bold">¡Grandes Descuentos!</h2>
-                <p class="fs-5">Usa nuestros cupones y ahorra en tu próxima compra.</p>
+                <h2 class="fw-bold brand-font display-4">Detalles que Enamoran</h2>
+                <p class="fs-5 font-monospace">Diseños exclusivos hechos a mano.</p>
             </div>
         </div>
         <div class="carousel-item">
-            <img src="https://placehold.co/1200x400/198754/FFF?text=Envios+a+Todo+el+Pais&font=roboto" class="d-block w-100" alt="Envíos" style="height: 400px; object-fit: cover;">
+            <img src="https://placehold.co/1200x500/2c2c2c/FFF?text=Envios+a+Todo+el+Pais&font=playfair" class="d-block w-100" alt="Envíos" style="height: 500px; object-fit: cover;">
             <div class="carousel-caption d-none d-md-block">
-                <h2 class="fw-bold">Envíos Rápidos</h2>
-                <p class="fs-5">Recibe tu pedido en la puerta de tu casa.</p>
+                <h2 class="fw-bold brand-font display-4">Envíos a Todo el País</h2>
+                <p class="fs-5 font-monospace">Recibe la magia de Faigothy en tu puerta.</p>
             </div>
         </div>
     </div>
-    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
+    <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
         <span class="visually-hidden">Anterior</span>
     </button>
-    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
+    <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
         <span class="carousel-control-next-icon" aria-hidden="true"></span>
         <span class="visually-hidden">Siguiente</span>
     </button>
@@ -45,85 +47,158 @@
 <div class="container py-4">
 
     <section class="mb-5">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="fw-bold border-start border-4 border-primary ps-3">🔥 Novedades</h2>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold brand-font border-start border-4 border-dark ps-3">Novedades</h2>
         </div>
         
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4">
             {% for product in new_arrivals %}
                 <div class="col">
-                    <div class="card h-100 shadow-sm border-0 product-card-hover">
-                        <div class="position-absolute top-0 start-0 p-2" style="z-index: 2;">
-                            {% if product.category %}
-                                <span class="badge bg-light text-dark shadow-sm">{{ product.category.name }}</span>
-                            {% endif %}
-                        </div>
-
-                        <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" 
-                             class="card-img-top" alt="{{ product.name }}" 
-                             style="height: 200px; object-fit: cover;">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden product-card">
                         
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title fs-6 fw-bold text-truncate">{{ product.name }}</h5>
-                            <p class="card-text text-muted small text-truncate">{{ product.description }}</p>
+                        <div class="card-img-wrapper ratio ratio-1x1 bg-light position-relative">
                             
-                            <div class="mt-auto d-flex justify-content-between align-items-center">
-                                <span class="fs-5 fw-bold text-primary">${{ product.price }}</span>
-                                
-                                {% if product.stock > 0 %}
-                                    <form action="{{ url_for('public.add_to_cart', product_id=product.id) }}" method="POST" style="z-index: 5; position: relative;">
-                                        <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="btn btn-primary btn-sm rounded-circle shadow-sm" title="Agregar al carrito">
-                                            <i class="bi bi-cart-plus"></i>
-                                        </button>
-                                    </form>
-                                {% else %}
-                                    <span class="badge bg-danger">Agotado</span>
+                            <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="d-block w-100 h-100 text-decoration-none">
+                                <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" 
+                                     class="card-img-top hover-carousel" 
+                                     alt="{{ product.name }}"
+                                     data-gallery="{% for img in product.images %}{{ url_for('static', filename='uploads/' + img.image_file) }},{% endfor %}">
+                            </a>
+
+                            {% if current_user.is_authenticated %}
+                                {% set in_wishlist = product in current_user.wishlist %}
+                            {% else %}
+                                {% set in_wishlist = product.id in session.get('wishlist', []) %}
+                            {% endif %}
+                            
+                            <button class="wishlist-btn {{ 'active' if in_wishlist else '' }}" 
+                                    title="Agregar a Favoritos" 
+                                    data-url="{{ url_for('public.toggle_wishlist', product_id=product.id) }}">
+                                <i class="bi {{ 'bi-heart-fill' if in_wishlist else 'bi-heart' }}"></i>
+                            </button>
+                            
+                            <div class="position-absolute top-0 start-0 p-2 pointer-events-none" style="z-index: 5;">
+                                {% if product.stock <= 0 %}
+                                    <span class="badge bg-dark text-uppercase shadow-sm">Agotado</span>
+                                {% elif product.category %}
+                                    <span class="badge bg-light text-dark shadow-sm fw-normal">{{ product.category.name }}</span>
                                 {% endif %}
                             </div>
                         </div>
-                        <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="stretched-link"></a>
+                        
+                        <div class="card-body p-3 d-flex flex-column text-center">
+                            <h5 class="product-title mb-1 text-truncate">
+                                <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="text-decoration-none">
+                                    {{ product.name }}
+                                </a>
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <span class="product-price">Gs. {{ "{:,.0f}".format(product.price).replace(',', '.') }}</span>
+                            </div>
+                            
+                            <div class="mt-auto">
+                                {% if product.stock > 0 %}
+                                    <button type="button" class="btn btn-add-cart d-flex align-items-center justify-content-center" data-bs-toggle="modal" data-bs-target="#quickViewModal{{ product.id }}">
+                                        <i class="bi bi-cart-plus me-2"></i> Agregar
+                                    </button>
+                                {% else %}
+                                    <button class="btn btn-secondary btn-sm w-100 rounded-pill" disabled>Sin Stock</button>
+                                {% endif %}
+                            </div>
+                        </div>
                     </div>
                 </div>
+
+                {% if product.stock > 0 %}
+                <div class="modal fade" id="quickViewModal{{ product.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content rounded-4 border-0">
+                            <div class="modal-header border-0 pb-0">
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body pt-0 pb-4 px-4">
+                                <div class="text-center mb-3">
+                                    <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="rounded shadow-sm mb-3" width="100" height="100" style="object-fit: cover;">
+                                    <h5 class="fw-bold mb-1">{{ product.name }}</h5>
+                                    <p class="text-primary fw-bold fs-5">Gs. {{ "{:,.0f}".format(product.price).replace(',', '.') }}</p>
+                                </div>
+
+                                <form action="{{ url_for('public.add_to_cart', product_id=product.id) }}" method="POST">
+                                    {% if product.sizes %}
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-bold text-uppercase text-muted">Talla</label>
+                                            <select class="form-select" name="size" required>
+                                                <option value="" selected disabled>Seleccionar...</option>
+                                                {% for s in product.sizes %}
+                                                    <option value="{{ s.name }}">{{ s.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    {% endif %}
+                                    {% if product.colors %}
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-bold text-uppercase text-muted">Color</label>
+                                            <select class="form-select" name="color" required>
+                                                <option value="" selected disabled>Seleccionar...</option>
+                                                {% for c in product.colors %}
+                                                    <option value="{{ c.name }}">{{ c.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    {% endif %}
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold text-uppercase text-muted">Cantidad</label>
+                                        <input type="number" name="quantity" class="form-control" value="1" min="1" max="{{ product.stock }}">
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-dark rounded-pill py-2 fw-bold">Añadir al Carrito</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
             {% else %}
-                <div class="col-12"><p class="text-muted">Aún no hay productos nuevos.</p></div>
+                <div class="col-12"><p class="text-muted text-center py-5">Aún no hay productos nuevos.</p></div>
             {% endfor %}
         </div>
     </section>
 
     {% if recommended %}
     <section class="mb-5">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-                <h2 class="fw-bold border-start border-4 border-success ps-3">🎯 Porque buscaste "{{ last_search }}"</h2>
-            </div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div><h2 class="fw-bold brand-font border-start border-4 border-dark ps-3">Porque buscaste "{{ last_search }}"</h2></div>
         </div>
-        
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4">
             {% for product in recommended %}
                 <div class="col">
-                    <div class="card h-100 shadow-sm border-0 product-card-hover">
-                        <div class="position-absolute top-0 start-0 p-2" style="z-index: 2;">
-                            {% if product.category %}
-                                <span class="badge bg-light text-dark shadow-sm">{{ product.category.name }}</span>
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden product-card">
+                        <div class="card-img-wrapper ratio ratio-1x1 bg-light position-relative">
+                            <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="d-block w-100 h-100 text-decoration-none">
+                                <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="card-img-top hover-carousel" alt="{{ product.name }}" data-gallery="{% for img in product.images %}{{ url_for('static', filename='uploads/' + img.image_file) }},{% endfor %}">
+                            </a>
+                            
+                            {% if current_user.is_authenticated %}
+                                {% set in_wishlist = product in current_user.wishlist %}
+                            {% else %}
+                                {% set in_wishlist = product.id in session.get('wishlist', []) %}
                             {% endif %}
+                            
+                            <button class="wishlist-btn {{ 'active' if in_wishlist else '' }}" 
+                                    title="Agregar a Favoritos"
+                                    data-url="{{ url_for('public.toggle_wishlist', product_id=product.id) }}">
+                                <i class="bi {{ 'bi-heart-fill' if in_wishlist else 'bi-heart' }}"></i>
+                            </button>
                         </div>
-                        <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="card-img-top" style="height: 200px; object-fit: cover;">
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title fs-6 fw-bold text-truncate">{{ product.name }}</h5>
-                            <div class="mt-auto d-flex justify-content-between align-items-center">
-                                <span class="fs-5 fw-bold text-primary">${{ product.price }}</span>
-                                {% if product.stock > 0 %}
-                                    <form action="{{ url_for('public.add_to_cart', product_id=product.id) }}" method="POST" style="z-index: 5; position: relative;">
-                                        <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="btn btn-primary btn-sm rounded-circle shadow-sm"><i class="bi bi-cart-plus"></i></button>
-                                    </form>
-                                {% else %}
-                                    <span class="badge bg-danger">Agotado</span>
-                                {% endif %}
+                        <div class="card-body p-3 d-flex flex-column text-center">
+                            <h5 class="product-title mb-1 text-truncate"><a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="text-decoration-none">{{ product.name }}</a></h5>
+                            <div class="mb-3"><span class="product-price">Gs. {{ "{:,.0f}".format(product.price).replace(',', '.') }}</span></div>
+                            <div class="mt-auto">
+                                <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="btn btn-add-cart d-flex align-items-center justify-content-center text-decoration-none"><i class="bi bi-eye me-2"></i> Ver Detalles</a>
                             </div>
                         </div>
-                        <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="stretched-link"></a>
                     </div>
                 </div>
             {% endfor %}
@@ -133,36 +208,42 @@
 
     {% for block in category_blocks %}
     <section class="mb-5">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="fw-bold border-start border-4 border-dark ps-3">{{ block.category.name }}</h2>
-            <a href="{{ url_for('public.home', category_id=block.category.id) }}" class="btn btn-outline-dark btn-sm rounded-pill">
-                Ver más {{ block.category.name }} <i class="bi bi-arrow-right"></i>
-            </a>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold brand-font border-start border-4 border-dark ps-3">{{ block.category.name }}</h2>
+            <a href="{{ url_for('public.home', category_id=block.category.id) }}" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-bold">Ver más <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
-        
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4">
             {% for product in block.products %}
                 <div class="col">
-                    <div class="card h-100 shadow-sm border-0 product-card-hover">
-                        <div class="position-absolute top-0 start-0 p-2" style="z-index: 2;">
-                            <span class="badge bg-light text-dark shadow-sm">{{ block.category.name }}</span>
-                        </div>
-                        <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="card-img-top" style="height: 200px; object-fit: cover;">
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title fs-6 fw-bold text-truncate">{{ product.name }}</h5>
-                            <div class="mt-auto d-flex justify-content-between align-items-center">
-                                <span class="fs-5 fw-bold text-primary">${{ product.price }}</span>
-                                {% if product.stock > 0 %}
-                                    <form action="{{ url_for('public.add_to_cart', product_id=product.id) }}" method="POST" style="z-index: 5; position: relative;">
-                                        <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="btn btn-primary btn-sm rounded-circle shadow-sm"><i class="bi bi-cart-plus"></i></button>
-                                    </form>
-                                {% else %}
-                                    <span class="badge bg-danger">Agotado</span>
-                                {% endif %}
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden product-card">
+                        <div class="card-img-wrapper ratio ratio-1x1 bg-light position-relative">
+                            <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="d-block w-100 h-100 text-decoration-none">
+                                <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="card-img-top hover-carousel" alt="{{ product.name }}" data-gallery="{% for img in product.images %}{{ url_for('static', filename='uploads/' + img.image_file) }},{% endfor %}">
+                            </a>
+                            
+                            {% if current_user.is_authenticated %}
+                                {% set in_wishlist = product in current_user.wishlist %}
+                            {% else %}
+                                {% set in_wishlist = product.id in session.get('wishlist', []) %}
+                            {% endif %}
+                            
+                            <button class="wishlist-btn {{ 'active' if in_wishlist else '' }}" 
+                                    title="Agregar a Favoritos"
+                                    data-url="{{ url_for('public.toggle_wishlist', product_id=product.id) }}">
+                                <i class="bi {{ 'bi-heart-fill' if in_wishlist else 'bi-heart' }}"></i>
+                            </button>
+                            
+                            <div class="position-absolute top-0 start-0 p-2 pointer-events-none" style="z-index: 5;">
+                                <span class="badge bg-light text-dark shadow-sm fw-normal">{{ block.category.name }}</span>
                             </div>
                         </div>
-                        <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="stretched-link"></a>
+                        <div class="card-body p-3 d-flex flex-column text-center">
+                            <h5 class="product-title mb-1 text-truncate"><a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="text-decoration-none">{{ product.name }}</a></h5>
+                            <div class="mb-3"><span class="product-price">Gs. {{ "{:,.0f}".format(product.price).replace(',', '.') }}</span></div>
+                            <div class="mt-auto">
+                                <a href="{{ url_for('public.product_detail', product_id=product.id) }}" class="btn btn-add-cart d-flex align-items-center justify-content-center text-decoration-none"><i class="bi bi-eye me-2"></i> Ver Detalles</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             {% endfor %}
@@ -171,4 +252,6 @@
     {% endfor %}
 
 </div>
+
+<script src="{{ url_for('static', filename='js/public/home.js') }}"></script>
 {% endblock %}

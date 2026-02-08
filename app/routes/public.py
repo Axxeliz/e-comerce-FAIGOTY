@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, render_template, request, session, redirect, url_for, flash, abort
+from flask import Blueprint, current_app, render_template, request, session, redirect, url_for, flash, abort, jsonify
 from flask_login import login_required, current_user
 from app.models import CustomOrder, Product, Order, OrderItem, Review, Coupon, StockLog, Category 
 from app import db, mail
@@ -69,7 +69,7 @@ def profile():
                            image_file=image_file, 
                            form=form, 
                            orders=my_orders, 
-                           custom_orders=custom_orders) # Pasamos esto a la plantilla
+                           custom_orders=custom_orders)
 
 # HOME, CATÁLOGO Y BÚSQUEDA
 
@@ -164,13 +164,24 @@ def add_review(product_id):
         
     return redirect(url_for('public.product_detail', product_id=product.id))
 
-# FAVORITOS
+# --- FAVORITOS (ACTUALIZADO PARA INVITADOS) ---
 
 @public_bp.route('/wishlist')
-@login_required
 def wishlist():
-    return render_template('public/wishlist.html')
+    # Si es usuario registrado, usamos la relación de la BD
+    if current_user.is_authenticated:
+        products = current_user.wishlist
+    else:
+        # Si es invitado, buscamos los IDs en la sesión y traemos los productos
+        wishlist_ids = session.get('wishlist', [])
+        if wishlist_ids:
+            products = Product.query.filter(Product.id.in_(wishlist_ids)).all()
+        else:
+            products = []
+            
+    return render_template('public/wishlist.html', products=products)
 
+# Esta ruta es la antigua (redirección), la mantenemos por si acaso pero la lógica principal es la de abajo (AJAX)
 @public_bp.route('/favorite/<int:product_id>')
 @login_required
 def toggle_favorite(product_id):
@@ -183,6 +194,38 @@ def toggle_favorite(product_id):
         flash(f'Agregaste "{product.name}" a tus favoritos ❤️', 'success')
     db.session.commit()
     return redirect(request.referrer or url_for('public.home'))
+
+# RUTA AJAX PARA TOGGLE WISHLIST (HÍBRIDA: USUARIOS + INVITADOS)
+@public_bp.route('/wishlist/toggle/<int:product_id>', methods=['POST'])
+def toggle_wishlist(product_id):
+    # Validamos que el producto exista
+    product = Product.query.get_or_404(product_id)
+    
+    if current_user.is_authenticated:
+        # --- LÓGICA USUARIO REGISTRADO (BASE DE DATOS) ---
+        if product in current_user.wishlist:
+            current_user.wishlist.remove(product)
+            action = 'removed'
+        else:
+            current_user.wishlist.append(product)
+            action = 'added'
+        db.session.commit()
+        
+    else:
+        # --- LÓGICA INVITADO (COOKIES/SESIÓN) ---
+        wishlist_ids = session.get('wishlist', [])
+        
+        if product_id in wishlist_ids:
+            wishlist_ids.remove(product_id)
+            action = 'removed'
+        else:
+            wishlist_ids.append(product_id)
+            action = 'added'
+            
+        session['wishlist'] = wishlist_ids
+        session.modified = True
+    
+    return jsonify({'status': 'success', 'action': action})
 
 # CARRITO Y CUPONES
 
@@ -206,7 +249,7 @@ def view_cart():
                 total_price += subtotal
                 cart_items.append({
                     'product': product, 'quantity': quantity, 'subtotal': subtotal,
-                    'key': key, # IMPORTANTE: Pasamos la key para poder borrarlo luego
+                    'key': key, 
                     'color': color if color != 'N/A' else None,
                     'size': size if size != 'N/A' else None
                 })
@@ -229,8 +272,8 @@ def view_cart():
 def add_to_cart(product_id):
     product = Product.query.get_or_404(product_id)
     quantity = int(request.form.get('quantity', 1))
-    color = request.form.get('selected_color', 'N/A')
-    size = request.form.get('selected_size', 'N/A')
+    color = request.form.get('color', 'N/A') # Ajuste: 'color' coincide con el name del select en el modal
+    size = request.form.get('size', 'N/A')   # Ajuste: 'size' coincide con el name del select en el modal
 
     if 'cart' not in session:
         session['cart'] = {}
@@ -250,20 +293,16 @@ def add_to_cart(product_id):
     flash(f'Agregado: {product.name}', 'success')
     return redirect(request.referrer or url_for('public.home'))
 
-# CORRECCIÓN: Ruta específica para eliminar un item del carrito (POST)
 @public_bp.route('/cart/delete/<path:cart_key>', methods=['POST'])
 @login_required
 def delete_from_cart(cart_key):
     cart = session.get('cart', {})
-    # Verificamos si la clave existe en el carrito
     if cart_key in cart:
         cart.pop(cart_key)
-        session['cart'] = cart # Forzamos la actualización de la sesión
-        session.modified = True # Marcamos la sesión como modificada
+        session['cart'] = cart 
+        session.modified = True 
         flash('Producto eliminado.', 'success')
     else:
-        # Intento de rescate: A veces los espacios se codifican diferente
-        # Probamos decodificar o buscar coincidencias parciales si es necesario
         flash('El producto no se encontró en el carrito.', 'warning')
         
     return redirect(url_for('public.view_cart'))
@@ -317,7 +356,7 @@ def checkout():
                     'size': size if size != 'N/A' else None
                 })
         except:
-             continue # Si hay error en un item, lo saltamos
+             continue 
 
     discount = round(total_raw * (session.get('coupon_discount', 0) / 100), 2)
     final_total = round(total_raw - discount, 2)
@@ -416,7 +455,6 @@ def custom_order():
 
         try:
             new_custom = CustomOrder(
-                # CORRECCIÓN: Vinculamos al usuario actual si está logueado
                 user_id=current_user.id if current_user.is_authenticated else None,
                 customer_name=name, customer_email=email, customer_phone=phone,
                 material_stainless_steel=acero, has_natural_stones=piedras, 
@@ -425,7 +463,6 @@ def custom_order():
             db.session.add(new_custom)
             db.session.commit()
             
-            # Notificación a la dueña
             try:
                 msg_admin = Message('✨ Nueva Solicitud de Diseño - Faigothy',
                                     sender=current_app.config['MAIL_USERNAME'],

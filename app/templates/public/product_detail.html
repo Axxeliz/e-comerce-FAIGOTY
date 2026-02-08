@@ -4,136 +4,156 @@
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/public/product_detail.css') }}">
 
-<div class="container py-4">
-    <nav aria-label="breadcrumb" class="mb-4 small opacity-75">
-        <ol class="breadcrumb bg-transparent p-0">
-            <li class="breadcrumb-item"><a href="{{ url_for('public.home') }}" class="text-decoration-none text-muted">Inicio</a></li>
+<div class="container py-5">
+    
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('public.home') }}">Inicio</a></li>
             {% if product.category %}
-            <li class="breadcrumb-item"><a href="{{ url_for('public.home', category_id=product.category.id) }}" class="text-decoration-none text-muted">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('public.home', category_id=product.category.id) }}">{{ product.category.name }}</a></li>
             {% endif %}
-            <li class="breadcrumb-item active fw-bold" aria-current="page">{{ product.name }}</li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
         </ol>
     </nav>
 
     <div class="row g-5">
-        <div class="col-md-6">
-            <div class="position-relative card border-0 shadow-sm rounded-4 overflow-hidden sticky-top" style="top: 100px; z-index: 10;">
-                <div id="productCarousel" class="carousel slide" data-bs-ride="false">
+        <div class="col-lg-6">
+            <div class="gallery-wrapper position-relative">
+                
+                <div id="productCarousel" class="carousel slide shadow-sm rounded-4 overflow-hidden mb-3" data-bs-interval="false">
                     <div class="carousel-inner">
-                        <div class="carousel-item active">
-                            <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="d-block w-100" style="object-fit: cover; min-height: 500px; max-height: 700px;">
+                        <div class="carousel-item active" data-index="0">
+                            <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="d-block w-100 product-image-main" alt="{{ product.name }}">
                         </div>
                         {% for img in product.images %}
-                        <div class="carousel-item">
-                            <img src="{{ url_for('static', filename='uploads/' + img.image_file) }}" class="d-block w-100" style="object-fit: cover; min-height: 500px; max-height: 700px;">
+                        <div class="carousel-item" data-index="{{ loop.index }}">
+                            <img src="{{ url_for('static', filename='uploads/' + img.image_file) }}" class="d-block w-100 product-image-main" alt="{{ product.name }}">
                         </div>
                         {% endfor %}
                     </div>
+                    
                     {% if product.images %}
                     <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
-                        <span class="carousel-nav-btn"><i class="bi bi-chevron-left"></i></span>
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                     </button>
                     <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
-                        <span class="carousel-nav-btn"><i class="bi bi-chevron-right"></i></span>
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
                     </button>
                     {% endif %}
                 </div>
-                
+
                 {% if current_user.is_authenticated %}
-                <a href="{{ url_for('public.toggle_favorite', product_id=product.id) }}" class="wishlist-float-btn shadow-sm">
-                   {% if product in current_user.favorites %}
-                       <i class="bi bi-heart-fill text-danger"></i>
-                   {% else %}
-                       <i class="bi bi-heart"></i>
-                   {% endif %}
-                </a>
+                    {% set in_wishlist = product in current_user.wishlist %}
+                {% else %}
+                    {% set in_wishlist = product.id in session.get('wishlist', []) %}
+                {% endif %}
+                <button class="wishlist-float-btn {{ 'active' if in_wishlist else '' }}" 
+                        title="Agregar a Favoritos"
+                        data-url="{{ url_for('public.toggle_wishlist', product_id=product.id) }}">
+                    <i class="bi {{ 'bi-heart-fill' if in_wishlist else 'bi-heart' }}"></i>
+                </button>
+
+                {% if product.images %}
+                <div class="thumbnail-container d-flex gap-2 overflow-auto py-2">
+                    <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="thumbnail-img active" data-bs-target="#productCarousel" data-bs-slide-to="0">
+                    {% for img in product.images %}
+                    <img src="{{ url_for('static', filename='uploads/' + img.image_file) }}" class="thumbnail-img" data-bs-target="#productCarousel" data-bs-slide-to="{{ loop.index }}">
+                    {% endfor %}
+                </div>
                 {% endif %}
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="ps-lg-4">
-                <div class="mb-4">
-                    {% if product.model_type %}
-                        <span class="text-uppercase small fw-bold text-muted ls-2 mb-1 d-block">{{ product.model_type }}</span>
+        <div class="col-lg-6">
+            <div class="product-info ps-lg-4">
+                
+                {% if product.model_type %}
+                    <span class="badge bg-light text-dark border mb-2">{{ product.model_type }}</span>
+                {% endif %}
+
+                <h1 class="display-5 fw-bold mb-3 brand-font text-black">{{ product.name }}</h1>
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <h2 class="text-primary fw-bold mb-0">Gs. {{ "{:,.0f}".format(product.price).replace(',', '.') }}</h2>
+                    {% if product.stock > 0 %}
+                        <span class="badge bg-success-subtle text-success rounded-pill px-3">En Stock</span>
+                    {% else %}
+                        <span class="badge bg-dark text-white rounded-pill px-3">Agotado</span>
                     {% endif %}
-                    
-                    <h1 class="fw-bold fs-2 mb-2">{{ product.name }}</h1>
+                </div>
 
-                    <div class="d-flex align-items-center gap-3">
-                        <h2 class="fw-bold text-primary mb-0">Gs. {{ "{:,.0f}".format(product.price).replace(',', '.') }}</h2>
-                        <span class="badge {% if product.stock > 0 %}bg-success-subtle text-success border border-success-subtle{% else %}bg-danger-subtle text-danger border border-danger-subtle{% endif %} rounded-pill px-3">
-                            {% if product.stock > 0 %}En Stock{% else %}Agotado{% endif %}
-                        </span>
+                <div class="description-wrapper mb-4">
+                    <div id="desc-content" class="desc-content collapsed">
+                        <p class="text-muted lead fs-6 mb-0">{{ product.description }}</p>
+                        <div class="desc-overlay"></div>
                     </div>
+                    <button id="toggle-desc-btn" class="btn btn-link text-dark p-0 mt-2 text-decoration-none fw-bold small">
+                        Ver descripción completa <i class="bi bi-chevron-down"></i>
+                    </button>
                 </div>
 
-                <div class="description-container mb-4">
-                    <p class="text-muted">{{ product.description }}</p>
-                </div>
-
-                <hr class="my-4 opacity-10">
+                <hr class="opacity-10 my-4">
 
                 <form action="{{ url_for('public.add_to_cart', product_id=product.id) }}" method="POST">
-                    <div class="row g-3 mb-4">
-                        {% if product.colors %}
-                        <div class="col-12">
-                            <label class="form-label fw-bold small text-uppercase text-muted">Color</label>
-                            <div class="d-flex gap-2 flex-wrap">
-                                {% for color in product.colors %}
-                                <input type="radio" class="btn-check" name="selected_color" id="color_{{ color.id }}" value="{{ color.name }}" required>
-                                <label class="btn btn-outline-dark rounded-pill px-4 btn-sm" for="color_{{ color.id }}">{{ color.name }}</label>
-                                {% endfor %}
-                            </div>
+                    
+                    {% if product.colors %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-uppercase">Color</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for color in product.colors %}
+                            <input type="radio" class="btn-check" name="color" id="color_{{ color.id }}" value="{{ color.name }}" required>
+                            <label class="btn btn-outline-dark rounded-pill px-4" for="color_{{ color.id }}">{{ color.name }}</label>
+                            {% endfor %}
                         </div>
-                        {% endif %}
-
-                        {% if product.sizes %}
-                        <div class="col-sm-6">
-                            <label class="form-label fw-bold small text-uppercase text-muted">Talla</label>
-                            <select class="form-select border-0 bg-light rounded-3 shadow-sm" name="selected_size" required>
-                                <option value="" selected disabled>Seleccionar...</option>
-                                {% for size in product.sizes %}
-                                <option value="{{ size.name }}">{{ size.name }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        {% endif %}
                     </div>
+                    {% endif %}
 
-                    <div class="row g-3">
+                    {% if product.sizes %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-uppercase">Talla</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for size in product.sizes %}
+                            <input type="radio" class="btn-check" name="size" id="size_{{ size.id }}" value="{{ size.name }}" required>
+                            <label class="btn btn-outline-dark rounded-pill px-4" for="size_{{ size.id }}">{{ size.name }}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-3 align-items-end">
                         {% if product.stock > 0 %}
-                            <div class="col-4">
-                                <label class="form-label small fw-bold text-muted d-block text-center">Cant.</label>
-                                <div class="input-group border rounded-pill overflow-hidden shadow-sm">
-                                    <button class="btn btn-light border-0 px-2" type="button" onclick="decrementValue()">-</button>
-                                    <input type="number" class="form-control border-0 text-center bg-light fw-bold p-0" name="quantity" id="quantity" value="1" min="1" max="{{ product.stock }}">
-                                    <button class="btn btn-light border-0 px-2" type="button" onclick="incrementValue()">+</button>
+                            <div class="col-4 col-md-3">
+                                <label class="form-label fw-bold small text-uppercase">Cantidad</label>
+                                <div class="input-group quantity-selector">
+                                    <button class="btn btn-outline-secondary" type="button" id="btn-minus">-</button>
+                                    <input type="number" class="form-control text-center border-secondary" name="quantity" id="quantity" value="1" min="1" max="{{ product.stock }}" readonly>
+                                    <button class="btn btn-outline-secondary" type="button" id="btn-plus">+</button>
                                 </div>
                             </div>
-                            <div class="col-8 d-grid">
-                                <label class="form-label">&nbsp;</label>
-                                <button type="submit" class="btn btn-dark btn-lg rounded-pill shadow-sm py-2 fw-bold text-uppercase ls-1">
-                                    Agregar al Carrito
+                            <div class="col-8 col-md-9">
+                                <button type="submit" class="btn btn-dark w-100 btn-lg rounded-pill shadow-sm">
+                                    <i class="bi bi-bag-plus me-2"></i> Agregar al Carrito
                                 </button>
                             </div>
                         {% else %}
-                            <div class="alert alert-warning w-100 text-center">Agotado temporalmente</div>
+                            <div class="col-12">
+                                <button class="btn btn-secondary w-100 btn-lg rounded-pill" disabled>Producto Agotado</button>
+                            </div>
                         {% endif %}
                     </div>
                 </form>
 
-                <div class="row mt-5 g-3 opacity-75">
+                <div class="row mt-5 pt-4 border-top">
                     <div class="col-6">
-                        <div class="d-flex align-items-center gap-3 text-muted small">
-                            <i class="bi bi-truck fs-3 text-dark"></i>
-                            <span>Envío a todo<br>Paraguay</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-truck fs-4 text-muted"></i>
+                            <span class="small text-muted">Envíos a todo el país</span>
                         </div>
                     </div>
-                    <div class="col-6 border-start ps-4">
-                        <div class="d-flex align-items-center gap-3 text-muted small">
-                            <i class="bi bi-shield-check fs-3 text-dark"></i>
-                            <span>Garantía Faigothy</span>
+                    <div class="col-6">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-shield-check fs-4 text-muted"></i>
+                            <span class="small text-muted">Compra protegida</span>
                         </div>
                     </div>
                 </div>
@@ -143,59 +163,135 @@
 
     <div class="row mt-5 pt-5">
         <div class="col-12">
-            <h3 class="fw-bold mb-4">Reseñas de Clientes</h3>
-            
-            <div class="card border-0 shadow-sm p-4 mb-4">
-                {% if product.reviews %}
-                    {% for review in product.reviews %}
-                    <div class="mb-4 border-bottom pb-3">
-                        <div class="d-flex justify-content-between mb-2">
-                            <div>
-                                <strong class="me-2">{{ review.author.name }}</strong>
-                                <span class="text-warning">
-                                    {% for i in range(review.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
-                                    {% for i in range(5 - review.rating) %}<i class="bi bi-star"></i>{% endfor %}
-                                </span>
-                            </div>
-                            <small class="text-muted">{{ review.date_posted.strftime('%d/%m/%Y') }}</small>
-                        </div>
-                        <p class="text-muted mb-0">{{ review.content }}</p>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <p class="text-muted text-center py-3">Aún no hay reseñas. ¡Sé el primero en opinar!</p>
-                {% endif %}
-            </div>
+            <h3 class="brand-font mb-4 text-center">Opiniones de Clientes</h3>
+        </div>
 
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-light p-4 h-100">
+                <div class="text-center mb-3">
+                    {% set total_reviews = product.reviews|length %}
+                    {% set avg_rating = 0 %}
+                    {% if total_reviews > 0 %}
+                        {% set sum_ratings = product.reviews|sum(attribute='rating') %}
+                        {% set avg_rating = sum_ratings / total_reviews %}
+                    {% endif %}
+                    
+                    <h1 class="display-3 fw-bold mb-0">{{ "{:.1f}".format(avg_rating) }}</h1>
+                    <div class="text-warning mb-2">
+                        {% for i in range(avg_rating | round | int) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                        {% for i in range(5 - (avg_rating | round | int)) %}<i class="bi bi-star"></i>{% endfor %}
+                    </div>
+                    <p class="text-muted small">{{ total_reviews }} opiniones</p>
+                </div>
+
+                <div class="review-bars px-2">
+                    {% for star in range(5, 0, -1) %}
+                        {% set count = product.reviews|selectattr('rating', 'equalto', star)|list|length %}
+                        {% set percent = (count / total_reviews * 100) if total_reviews > 0 else 0 %}
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="small fw-bold me-2">{{ star }} <i class="bi bi-star-fill text-muted" style="font-size: 0.7rem;"></i></span>
+                            <div class="progress flex-grow-1" style="height: 6px;">
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: {{ percent }}%"></div>
+                            </div>
+                            <span class="small text-muted ms-2" style="width: 20px;">{{ count }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
             {% if current_user.is_authenticated %}
-            <div class="card border-0 bg-light p-4 rounded-4">
-                <h5 class="fw-bold mb-3">Deja tu opinión</h5>
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3">Escribe tu opinión</h5>
                 <form action="{{ url_for('public.add_review', product_id=product.id) }}" method="POST">
                     <div class="mb-3">
-                        <label class="form-label small fw-bold">Calificación</label>
-                        <select name="rating" class="form-select shadow-sm" required>
-                            <option value="5">⭐⭐⭐⭐⭐ - Excelente</option>
-                            <option value="4">⭐⭐⭐⭐ - Muy bueno</option>
-                            <option value="3">⭐⭐⭐ - Bueno</option>
-                            <option value="2">⭐⭐ - Regular</option>
-                            <option value="1">⭐ - Malo</option>
-                        </select>
+                        <label class="form-label small fw-bold">Tu Calificación</label>
+                        <div class="star-rating">
+                            <input type="radio" id="star5" name="rating" value="5" required /><label for="star5" title="Excelente"></label>
+                            <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="Muy bueno"></label>
+                            <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="Bueno"></label>
+                            <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="Regular"></label>
+                            <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="Malo"></label>
+                        </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold">Comentario</label>
-                        <textarea name="content" class="form-control shadow-sm" rows="3" required></textarea>
+                        <label class="form-label small fw-bold">Tu comentario</label>
+                        <textarea name="content" class="form-control border-0 bg-light" rows="2" placeholder="¿Qué te pareció el producto?" required></textarea>
                     </div>
-                    <button type="submit" class="btn btn-dark rounded-pill px-4">Publicar Reseña</button>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-dark rounded-pill px-4">Publicar</button>
+                    </div>
                 </form>
             </div>
             {% else %}
-                <div class="alert alert-info text-center">
-                    <a href="{{ url_for('auth.login') }}" class="alert-link">Inicia sesión</a> para dejar una reseña.
-                </div>
+            <div class="alert alert-light border text-center rounded-pill mb-4">
+                <a href="{{ url_for('auth.login') }}" class="fw-bold text-dark text-decoration-none">Inicia sesión</a> para dejar una reseña.
+            </div>
             {% endif %}
+
+            <div class="review-list">
+                {% if product.reviews %}
+                    {% for review in product.reviews %}
+                    <div class="review-item mb-3 pb-3 border-bottom last-no-border">
+                        <div class="d-flex justify-content-between">
+                            <div class="d-flex gap-3">
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center fw-bold text-muted shadow-sm" style="width: 45px; height: 45px;">
+                                    {{ review.author.name[0] | upper }}
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold">{{ review.author.name }}</h6>
+                                    <div class="text-warning small">
+                                        {% for i in range(review.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ review.date_posted.strftime('%d/%m/%Y') }}</small>
+                        </div>
+                        <p class="text-muted mt-2 mb-0">{{ review.content }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-3 text-muted opacity-75">
+                        No hay reseñas todavía.
+                    </div>
+                {% endif %}
+            </div>
         </div>
     </div>
+
+    {% if related %}
+    <div class="row mt-5 pt-5">
+        <div class="col-12 mb-4">
+            <h3 class="brand-font border-start border-4 border-dark ps-3">Productos Relacionados</h3>
+        </div>
+        
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+            {% for rel_prod in related %}
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden product-card">
+                    <div class="card-img-wrapper ratio ratio-1x1 bg-light position-relative">
+                        <a href="{{ url_for('public.product_detail', product_id=rel_prod.id) }}" class="d-block w-100 h-100 text-decoration-none">
+                            <img src="{{ url_for('static', filename='uploads/' + rel_prod.image_file) }}" class="card-img-top hover-carousel" alt="{{ rel_prod.name }}" data-gallery="{% for img in rel_prod.images %}{{ url_for('static', filename='uploads/' + img.image_file) }},{% endfor %}">
+                        </a>
+                    </div>
+                    <div class="card-body p-3 text-center d-flex flex-column">
+                        <h6 class="product-title mb-1 text-truncate">
+                            <a href="{{ url_for('public.product_detail', product_id=rel_prod.id) }}" class="text-decoration-none text-dark">{{ rel_prod.name }}</a>
+                        </h6>
+                        <span class="product-price small mb-2">Gs. {{ "{:,.0f}".format(rel_prod.price).replace(',', '.') }}</span>
+                        <div class="mt-auto">
+                            <a href="{{ url_for('public.product_detail', product_id=rel_prod.id) }}" class="btn btn-sm btn-outline-dark rounded-pill w-100">Ver</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
 </div>
 
-<script src="{{ url_for('static', filename='js/public/product_actions.js') }}"></script>
+<script src="{{ url_for('static', filename='js/public/product_detail.js') }}"></script>
 {% endblock %}

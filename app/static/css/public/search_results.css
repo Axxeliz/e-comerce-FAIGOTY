@@ -1,0 +1,54 @@
+/* --- CABECERA DE RESULTADOS --- */
+.search-header {
+    background-color: #f8f9fa;
+    padding: 3rem 0;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.search-term {
+    color: #0d6efd; /* Azul Faigothy */
+    font-style: italic;
+}
+
+/* --- TARJETA DE PRODUCTO --- */
+.product-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #f0f0f0;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.08) !important;
+}
+
+.product-img-wrapper {
+    height: 280px;
+    overflow: hidden;
+    position: relative;
+}
+
+.product-img-wrapper img {
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.product-card:hover .product-img-wrapper img {
+    transform: scale(1.05);
+}
+
+/* Badge de Stock */
+.stock-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+/* --- ESTADO VACÍO (SIN RESULTADOS) --- */
+.empty-search-icon {
+    font-size: 5rem;
+    color: #dee2e6;
+    margin-bottom: 1rem;
+}

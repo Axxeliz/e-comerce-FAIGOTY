@@ -7,6 +7,7 @@ from itsdangerous import URLSafeTimedSerializer as Serializer
 # TABLAS INTERMEDIAS (Many-to-Many)
 
 # Favoritos: Relaciona Usuarios con Productos
+# Nota: Mantenemos el nombre de la tabla 'favorites' en la BD, pero la relación lógica será 'wishlist'
 favorites = db.Table('favorites',
     db.Column('user_id', db.Integer, db.ForeignKey('users.id'), primary_key=True),
     db.Column('product_id', db.Integer, db.ForeignKey('products.id'), primary_key=True)
@@ -65,10 +66,12 @@ class User(UserMixin, db.Model):
     image_file = db.Column(db.String(20), nullable=False, default='default_profile.jpg')
     is_admin = db.Column(db.Boolean, default=False)
     
-    # Relaciones
-    favorites = db.relationship('Product', secondary=favorites, lazy='subquery',
-                                backref=db.backref('favorited_by', lazy=True))
-    custom_requests = db.relationship('CustomOrder', backref='user', lazy=True) # Conectado a CustomOrder
+    # --- CORRECCIÓN AQUÍ ---
+    # Cambiamos el nombre de la variable de 'favorites' a 'wishlist' para coincidir con public.py
+    wishlist = db.relationship('Product', secondary=favorites, lazy='subquery',
+                                backref=db.backref('wished_by', lazy=True))
+                                
+    custom_requests = db.relationship('CustomOrder', backref='user', lazy=True) 
     
     def get_reset_token(self):
         s = Serializer(current_app.config['SECRET_KEY'])
@@ -190,8 +193,6 @@ class StockLog(db.Model):
     reason = db.Column(db.String(100), nullable=False)
     product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
     
-    # --- AQUÍ ESTÁ EL CAMBIO ---
-    # Agregamos cascade="all, delete-orphan" para evitar errores al borrar productos
     product = db.relationship('Product', backref=db.backref('logs', lazy=True, cascade="all, delete-orphan", order_by="desc(StockLog.date)"))
 
 # PEDIDOS PERSONALIZADOS

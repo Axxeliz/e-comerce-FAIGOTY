@@ -1,0 +1,204 @@
+/* --- FUENTES --- */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap');
+
+:root {
+    --faigothy-lilac: #C4C4E0; 
+    --faigothy-lilac-dark: #8888b5; 
+    --faigothy-dark: #1a1a1a;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    /* IMPORTANTE: Compensación para el menú fijo (Smart Navbar) */
+    padding-top: 76px; 
+}
+
+/* --- NAVBAR PERSONALIZADO (LILA & SMART) --- */
+.bg-faigothy {
+    background-color: var(--faigothy-lilac) !important;
+    border-bottom: 1px solid #b0b0d0;
+}
+
+/* Animación Smart Navbar */
+.navbar {
+    transition: transform 0.3s ease-in-out;
+}
+
+.navbar-hidden {
+    transform: translateY(-100%); /* Se oculta hacia arriba */
+    box-shadow: none !important;
+}
+
+/* Estilo del Texto del Logo */
+.brand-font {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    font-size: 1.4rem;
+    color: var(--faigothy-dark) !important;
+    text-transform: uppercase;
+}
+
+.navbar-brand img {
+    transition: transform 0.3s ease;
+}
+
+.navbar-brand:hover img {
+    transform: rotate(-5deg) scale(1.05);
+}
+
+.navbar-light .navbar-nav .nav-link {
+    color: var(--faigothy-dark);
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.navbar-light .navbar-nav .nav-link:hover {
+    color: #000;
+    transform: translateY(-1px);
+}
+
+.navbar-light .navbar-toggler {
+    color: var(--faigothy-dark);
+    border-color: rgba(0,0,0,0.1);
+}
+
+/* --- DROPDOWN MENÚ (ICONOS LILA) --- */
+.dropdown-item {
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    color: #444;
+}
+
+.dropdown-item i {
+    color: var(--faigothy-lilac-dark);
+    font-size: 1.1rem;
+    width: 25px;
+    text-align: center;
+    margin-right: 0.5rem;
+    transition: color 0.2s;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+    color: #000;
+}
+
+.dropdown-item:active {
+    background-color: var(--faigothy-lilac);
+    color: #000;
+}
+
+.dropdown-item:active i {
+    color: #000;
+}
+
+/* --- INPUT DE BÚSQUEDA --- */
+.search-input {
+    background-color: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(0,0,0,0.1);
+    color: #000;
+}
+
+.search-input:focus {
+    background-color: #fff;
+    border-color: var(--faigothy-dark);
+    box-shadow: 0 0 0 0.25rem rgba(0, 0, 0, 0.05);
+}
+
+/* --- BADGE CARRITO --- */
+.cart-badge {
+    background-color: #dc3545 !important;
+    color: white;
+    font-size: 0.65rem;
+    padding: 0.35em 0.5em;
+}
+
+/* --- TARJETAS DE PRODUCTO (HOVER) --- */
+.product-card-hover {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+
+/* --- FOOTER (LETRAS BLANCAS) --- */
+footer {
+    background-color: var(--faigothy-dark) !important;
+    color: #f8f9fa !important;
+    margin-top: auto;
+}
+
+footer h5, footer h6 {
+    color: #ffffff !important;
+}
+
+footer p, footer li a {
+    color: #e0e0e0 !important;
+}
+
+footer a:hover {
+    color: var(--faigothy-lilac) !important;
+    text-decoration: none;
+}
+
+footer .brand-font {
+    color: #ffffff !important;
+}
+
+/* --- BOTÓN FLOTANTE --- */
+.whatsapp-float {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background-color: #25d366;
+    color: #FFF;
+    border-radius: 50px;
+    text-align: center;
+    font-size: 28px;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.whatsapp-text {
+    display: none;
+    font-size: 15px;
+    font-weight: 600;
+    margin-left: 10px;
+    white-space: nowrap;
+}
+
+.whatsapp-float:hover {
+    background-color: #128c7e;
+    color: #FFF;
+    transform: scale(1.05) translateY(-5px);
+}
+
+@media (min-width: 768px) {
+    .whatsapp-float {
+        width: auto;
+        padding: 10px 25px;
+        height: auto;
+        border-radius: 50px;
+    }
+    .whatsapp-text {
+        display: inline-block;
+    }
+    .whatsapp-float i {
+        font-size: 24px;
+    }
+}
