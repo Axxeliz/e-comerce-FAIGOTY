@@ -21,7 +21,7 @@
             <div class="gallery-wrapper position-relative">
                 
                 <div id="productCarousel" class="carousel slide shadow-sm rounded-4 overflow-hidden mb-3" data-bs-interval="false">
-                    <div class="carousel-inner">
+                    <div class="carousel-inner cursor-zoom-in" data-bs-toggle="modal" data-bs-target="#lightboxModal">
                         <div class="carousel-item active" data-index="0">
                             <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="d-block w-100 product-image-main" alt="{{ product.name }}">
                         </div>
@@ -33,10 +33,10 @@
                     </div>
                     
                     {% if product.images %}
-                    <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                    <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev" onclick="event.stopPropagation()">
                         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                     </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                    <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next" onclick="event.stopPropagation()">
                         <span class="carousel-control-next-icon" aria-hidden="true"></span>
                     </button>
                     {% endif %}
@@ -71,7 +71,16 @@
                     <span class="badge bg-light text-dark border mb-2">{{ product.model_type }}</span>
                 {% endif %}
 
-                <h1 class="display-5 fw-bold mb-3 brand-font text-black">{{ product.name }}</h1>
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h1 class="display-5 fw-bold brand-font text-black mb-0 me-2">{{ product.name }}</h1>
+                    
+                    <button class="btn btn-light rounded-circle shadow-sm share-btn" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#shareModal"
+                            title="Compartir producto">
+                        <i class="bi bi-share-fill"></i>
+                    </button>
+                </div>
 
                 <div class="d-flex align-items-center gap-3 mb-4">
                     <h2 class="text-primary fw-bold mb-0">Gs. {{ "{:,.0f}".format(product.price).replace(',', '.') }}</h2>
@@ -88,7 +97,7 @@
                         <div class="desc-overlay"></div>
                     </div>
                     <button id="toggle-desc-btn" class="btn btn-link text-dark p-0 mt-2 text-decoration-none fw-bold small">
-                        Ver descripción completa <i class="bi bi-chevron-down"></i>
+                        Ver más <i class="bi bi-chevron-down"></i>
                     </button>
                 </div>
 
@@ -153,7 +162,7 @@
                     <div class="col-6">
                         <div class="d-flex align-items-center gap-2">
                             <i class="bi bi-shield-check fs-4 text-muted"></i>
-                            <span class="small text-muted">Compra protegida</span>
+                            <span class="small text-muted">Compra segura</span>
                         </div>
                     </div>
                 </div>
@@ -163,7 +172,7 @@
 
     <div class="row mt-5 pt-5">
         <div class="col-12">
-            <h3 class="brand-font mb-4 text-center">Opiniones de Clientes</h3>
+            <h3 class="brand-font mb-4 text-center"> Comentarios </h3>
         </div>
 
         <div class="col-lg-4 mb-4">
@@ -191,7 +200,7 @@
                         <div class="d-flex align-items-center mb-2">
                             <span class="small fw-bold me-2">{{ star }} <i class="bi bi-star-fill text-muted" style="font-size: 0.7rem;"></i></span>
                             <div class="progress flex-grow-1" style="height: 6px;">
-                                <div class="progress-bar bg-warning" role="progressbar" style="width: {{ percent }}%"></div>
+                                <div class="progress-bar bg-warning" role="progressbar" style="{{ 'width: ' ~ percent ~ '%' }}"></div>
                             </div>
                             <span class="small text-muted ms-2" style="width: 20px;">{{ count }}</span>
                         </div>
@@ -201,38 +210,9 @@
         </div>
 
         <div class="col-lg-8">
-            {% if current_user.is_authenticated %}
-            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-                <h5 class="fw-bold mb-3">Escribe tu opinión</h5>
-                <form action="{{ url_for('public.add_review', product_id=product.id) }}" method="POST">
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Tu Calificación</label>
-                        <div class="star-rating">
-                            <input type="radio" id="star5" name="rating" value="5" required /><label for="star5" title="Excelente"></label>
-                            <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="Muy bueno"></label>
-                            <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="Bueno"></label>
-                            <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="Regular"></label>
-                            <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="Malo"></label>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Tu comentario</label>
-                        <textarea name="content" class="form-control border-0 bg-light" rows="2" placeholder="¿Qué te pareció el producto?" required></textarea>
-                    </div>
-                    <div class="text-end">
-                        <button type="submit" class="btn btn-dark rounded-pill px-4">Publicar</button>
-                    </div>
-                </form>
-            </div>
-            {% else %}
-            <div class="alert alert-light border text-center rounded-pill mb-4">
-                <a href="{{ url_for('auth.login') }}" class="fw-bold text-dark text-decoration-none">Inicia sesión</a> para dejar una reseña.
-            </div>
-            {% endif %}
-
             <div class="review-list">
                 {% if product.reviews %}
-                    {% for review in product.reviews %}
+                    {% for review in product.reviews[:3] %}
                     <div class="review-item mb-3 pb-3 border-bottom last-no-border">
                         <div class="d-flex justify-content-between">
                             <div class="d-flex gap-3">
@@ -251,37 +231,72 @@
                         <p class="text-muted mt-2 mb-0">{{ review.content }}</p>
                     </div>
                     {% endfor %}
+
+                    {% if product.reviews|length > 3 %}
+                    <div class="text-center mt-4">
+                        <button class="btn btn-outline-dark rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#allReviewsModal">
+                            Ver todas las reseñas
+                        </button>
+                    </div>
+                    {% endif %}
+
                 {% else %}
-                    <div class="text-center py-3 text-muted opacity-75">
-                        No hay reseñas todavía.
+                    <div class="text-center py-5 text-muted opacity-75">
+                        <i class="bi bi-chat-square-text fs-1 d-block mb-3"></i>
+                        Aún no hay reseñas para este producto.
                     </div>
                 {% endif %}
             </div>
         </div>
     </div>
 
-    {% if related %}
-    <div class="row mt-5 pt-5">
-        <div class="col-12 mb-4">
-            <h3 class="brand-font border-start border-4 border-dark ps-3">Productos Relacionados</h3>
+</div>
+
+{% if related %}
+<div class="related-section-wrapper">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3 class="brand-font border-start border-4 border-dark ps-3 mb-0" style="border-color: #9b59b6 !important;">Productos Relacionados</h3>
+            </div>
         </div>
         
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
             {% for rel_prod in related %}
             <div class="col">
-                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden product-card">
-                    <div class="card-img-wrapper ratio ratio-1x1 bg-light position-relative">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden product-card bg-white position-relative">
+                    
+                    <div class="card-img-wrapper ratio ratio-1x1 bg-light position-relative overflow-hidden">
+                        
                         <a href="{{ url_for('public.product_detail', product_id=rel_prod.id) }}" class="d-block w-100 h-100 text-decoration-none">
                             <img src="{{ url_for('static', filename='uploads/' + rel_prod.image_file) }}" class="card-img-top hover-carousel" alt="{{ rel_prod.name }}" data-gallery="{% for img in rel_prod.images %}{{ url_for('static', filename='uploads/' + img.image_file) }},{% endfor %}">
                         </a>
+
+                        {% if current_user.is_authenticated %}
+                            {% set is_fav = rel_prod in current_user.wishlist %}
+                        {% else %}
+                            {% set is_fav = rel_prod.id in session.get('wishlist', []) %}
+                        {% endif %}
+                        <button class="card-wishlist-btn wishlist-btn {{ 'active' if is_fav else '' }}" 
+                                data-url="{{ url_for('public.toggle_wishlist', product_id=rel_prod.id) }}"
+                                title="Añadir a favoritos">
+                            <i class="bi {{ 'bi-heart-fill' if is_fav else 'bi-heart' }}"></i>
+                        </button>
                     </div>
+                    
                     <div class="card-body p-3 text-center d-flex flex-column">
                         <h6 class="product-title mb-1 text-truncate">
                             <a href="{{ url_for('public.product_detail', product_id=rel_prod.id) }}" class="text-decoration-none text-dark">{{ rel_prod.name }}</a>
                         </h6>
-                        <span class="product-price small mb-2">Gs. {{ "{:,.0f}".format(rel_prod.price).replace(',', '.') }}</span>
-                        <div class="mt-auto">
-                            <a href="{{ url_for('public.product_detail', product_id=rel_prod.id) }}" class="btn btn-sm btn-outline-dark rounded-pill w-100">Ver</a>
+                        <span class="product-price small mb-3 fw-bold text-muted">Gs. {{ "{:,.0f}".format(rel_prod.price).replace(',', '.') }}</span>
+                        
+                        <div class="mt-auto w-100">
+                            <form action="{{ url_for('public.add_to_cart', product_id=rel_prod.id) }}" method="POST">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-sm btn-dark rounded-pill w-100 fw-bold shadow-sm">
+                                    <i class="bi bi-bag-plus me-1"></i> Agregar
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -289,8 +304,100 @@
             {% endfor %}
         </div>
     </div>
-    {% endif %}
+</div>
+{% endif %}
 
+<div class="modal fade" id="shareModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h6 class="modal-title fw-bold">Compartir este producto</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-2 pb-4">
+                <label class="small text-muted mb-1">Copiar enlace</label>
+                <div class="input-group mb-4">
+                    <input type="text" class="form-control bg-light border-0 small" id="shareUrlInput" value="{{ request.url }}" readonly>
+                    <button class="btn btn-dark" type="button" id="copyLinkBtn"><i class="bi bi-clipboard"></i></button>
+                </div>
+                <p class="small text-muted text-center mb-2">O comparte en redes</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="https://api.whatsapp.com/send?text=¡Mira este producto de Faigothy! {{ product.name }} {{ request.url }}" target="_blank" class="social-share-btn whatsapp"><i class="bi bi-whatsapp"></i></a>
+                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url }}" target="_blank" class="social-share-btn facebook"><i class="bi bi-facebook"></i></a>
+                    <a href="https://www.instagram.com/" target="_blank" class="social-share-btn instagram"><i class="bi bi-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="allReviewsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Todas las opiniones</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                {% for review in product.reviews %}
+                <div class="review-item mb-3 pb-3 border-bottom">
+                    <div class="d-flex justify-content-between">
+                        <div class="d-flex gap-3">
+                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center fw-bold text-muted shadow-sm" style="width: 40px; height: 40px;">
+                                {{ review.author.name[0] | upper }}
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold small">{{ review.author.name }}</h6>
+                                <div class="text-warning small" style="font-size: 0.7rem;">
+                                    {% for i in range(review.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        <small class="text-muted small">{{ review.date_posted.strftime('%d/%m/%Y') }}</small>
+                    </div>
+                    <p class="text-muted mt-2 mb-0 small">{{ review.content }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content lightbox-content border-0">
+            <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-4" data-bs-dismiss="modal" style="z-index: 1080;"></button>
+            
+            <div class="modal-body d-flex flex-column align-items-center justify-content-center h-100 p-0 position-relative">
+                
+                <button class="lightbox-nav-btn prev" id="lightboxPrev" title="Anterior">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <div class="lightbox-img-container overflow-hidden d-flex align-items-center justify-content-center w-100 flex-grow-1" id="lightboxImgContainer">
+                    <img src="" id="lightboxImage" class="img-fluid lightbox-main-img cursor-zoom-in" alt="Vista completa">
+                </div>
+
+                <button class="lightbox-nav-btn next" id="lightboxNext" title="Siguiente">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+                
+                <div class="lightbox-thumbnails-container w-100 p-3 d-flex justify-content-center gap-2 overflow-auto" style="min-height: 100px; background: rgba(0,0,0,0.3);">
+                    {% set all_images = [product.image_file] %}
+                    {% for img in product.images %}
+                        {% set _ = all_images.append(img.image_file) %}
+                    {% endfor %}
+
+                    {% for img_file in all_images %}
+                    <img src="{{ url_for('static', filename='uploads/' + img_file) }}" 
+                         class="lightbox-thumb" 
+                         data-index="{{ loop.index0 }}"
+                         onclick="changeLightboxImageByIndex({{ loop.index0 }})">
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script src="{{ url_for('static', filename='js/public/product_detail.js') }}"></script>
