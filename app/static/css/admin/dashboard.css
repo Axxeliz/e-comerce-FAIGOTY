@@ -1,68 +1,73 @@
-/* --- UTILIDADES --- */
+/* =========================================
+   1. UTILIDADES Y ESTILOS GENERALES (Originales)
+   ========================================= */
 .ls-1 { 
     letter-spacing: 1px; 
 }
 
-/* --- TARJETAS DE MÉTRICAS (KPIs) --- */
-.card h3 {
-    font-size: 2rem;
-    margin-top: 5px;
-    letter-spacing: -1px;
-}
-
-.card small {
-    letter-spacing: 0.5px;
-    font-weight: 700;
-}
-
-/* Efecto sutil al pasar el mouse por las métricas */
+/* Efecto Hover Genérico para Tarjetas */
 .card.shadow-sm {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card.shadow-sm:hover {
     transform: translateY(-3px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1) !important;
 }
 
-/* --- GRÁFICO DE VENTAS --- */
-.card-header {
-    border-bottom: 1px solid rgba(0,0,0,0.05);
+/* =========================================
+   2. NUEVOS KPIs (Estilo Minimalista) - ¡AGREGADO!
+   ========================================= */
+/* Estas clases son necesarias para los círculos de colores nuevos */
+.icon-box {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%; /* Asegura que sean redondos */
 }
 
-#salesChart {
-    width: 100% !important;
-    max-height: 250px;
+/* Colores suaves personalizados para los iconos */
+.bg-purple-subtle { background-color: #f3e5f5; color: #9b59b6; }
+.bg-success-subtle { background-color: #d1e7dd; color: #198754; }
+.bg-warning-subtle { background-color: #fff3cd; color: #ffc107; }
+/* El bg-light ya viene en Bootstrap, pero aseguramos el color */
+.bg-light.text-muted { background-color: #f8f9fa; color: #6c757d; }
+
+/* Ajuste de tipografía para las tarjetas nuevas */
+.card h4, .card h5 {
+    letter-spacing: -0.5px;
 }
 
-/* --- TABLA DE ÚLTIMOS PEDIDOS --- */
+/* =========================================
+   3. TABLAS (Originales + Ajustes)
+   ========================================= */
 .table thead th {
     background-color: #f8f9fa;
     text-transform: uppercase;
     font-size: 0.7rem;
     color: #6c757d;
-    padding: 12px 8px;
+    padding: 12px 10px;
     border-bottom: 1px solid #dee2e6;
+    letter-spacing: 0.5px;
 }
 
 .table tbody td {
-    padding: 12px 8px;
+    padding: 12px 10px;
     border-bottom: 1px solid #f1f1f1;
+    vertical-align: middle;
+    font-size: 0.9rem; /* Un poco más legible */
 }
 
-/* Badges de estado personalizados */
-.badge {
-    padding: 0.5em 0.8em;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-}
-
-/* --- LISTA DE STOCK RECIENTE --- */
+/* =========================================
+   4. IMÁGENES Y LISTAS (Originales)
+   ========================================= */
 .img-product-dash {
     object-fit: cover;
     border-radius: 8px;
     border: 1px solid #eee;
-    transition: transform 0.2s;
+    background-color: #f9f9f9;
 }
 
 .list-group-item {
@@ -73,18 +78,72 @@
     background-color: #fcfcfc;
 }
 
-.list-group-item .fw-bold {
-    color: #333;
-    display: block;
+/* =========================================
+   5. FORMULARIOS Y BADGES (Originales)
+   ========================================= */
+.form-control:focus {
+    box-shadow: none;
+    border-color: #9b59b6; /* Foco lavanda */
 }
 
-/* --- RESPONSIVIDAD --- */
+.badge {
+    padding: 0.5em 0.8em;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+/* =========================================
+   6. GRÁFICO (Ajustado)
+   ========================================= */
+#salesChart {
+    width: 100% !important;
+    /* Aumenté un poco la altura máxima para que el gráfico respire mejor 
+       en el nuevo diseño de tarjeta grande */
+    max-height: 300px; 
+}
+
+/* =========================================
+   7. RESPONSIVIDAD
+   ========================================= */
 @media (max-width: 768px) {
-    .card h3 {
-        font-size: 1.5rem;
-    }
-    
-    .h2 {
-        font-size: 1.5rem;
-    }
+    .card h3, .card h4, .card h5 { font-size: 1.5rem; }
+    .h2 { font-size: 1.5rem; }
+}
+
+/* =========================================
+   NUEVO: ESTILOS PARA EL MODAL DE ESTADO
+   ========================================= */
+.status-option {
+    transition: all 0.2s ease;
+    border: 1px solid #eee;
+}
+
+.status-option:hover {
+    transform: translateX(3px);
+}
+
+/* Colores de Fondo Suaves y Bordes */
+.status-pending {
+    background-color: #fff3cd; /* Amarillo suave */
+    border-color: #ffecb5;
+}
+
+.status-process {
+    background-color: #cfe2ff; /* Azul suave */
+    border-color: #b6d4fe;
+}
+
+.status-shipped {
+    background-color: #f3e5f5; /* Lila suave */
+    border-color: #e1bee7;
+}
+
+.status-delivered {
+    background-color: #d1e7dd; /* Verde suave */
+    border-color: #badbcc;
+}
+
+.status-canceled {
+    background-color: #f8d7da; /* Rojo suave */
+    border-color: #f5c2c7;
 }

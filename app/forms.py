@@ -1,8 +1,9 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileField, FileAllowed
 from wtforms import StringField, PasswordField, SubmitField, BooleanField, FloatField, TextAreaField, IntegerField, SelectField, SelectMultipleField, widgets
-from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError
-from flask_login import current_user # <--- IMPORTANTE: Necesario para validar al editar perfil
+# 1. AGREGAMOS "Optional" AQUI ABAJO
+from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError, Optional
+from flask_login import current_user
 from app.models import User
 
 # FORMULARIO DE REGISTRO
@@ -14,7 +15,6 @@ class RegistrationForm(FlaskForm):
     confirm_password = PasswordField('Confirmar Contraseña', validators=[DataRequired(), EqualTo('password')])
     submit = SubmitField('Registrarse')
 
-    # Validación: Verificar que el email no exista ya
     def validate_email(self, email):
         user = User.query.filter_by(email=email.data).first()
         if user:
@@ -30,9 +30,11 @@ class LoginForm(FlaskForm):
 # FORMULARIO DE ACTUALIZAR PERFIL
 class UpdateAccountForm(FlaskForm):
     name = StringField('Nombre Completo', validators=[DataRequired(), Length(min=2, max=20)])
-    # Agregamos Email para que puedan corregirlo
     email = StringField('Email', validators=[DataRequired(), Email()])
-    phone = StringField('Teléfono', validators=[DataRequired()])
+    
+    # 2. CAMBIO AQUÍ: Usamos Optional() en lugar de DataRequired()
+    # Agregamos Length(max=20) para proteger la base de datos
+    phone = StringField('Teléfono', validators=[Optional(), Length(max=20)])
     
     picture = FileField('Actualizar Foto de Perfil', validators=[
         FileAllowed(['jpg', 'png', 'jpeg'], '¡Solo imágenes JPG o PNG!')
@@ -40,8 +42,6 @@ class UpdateAccountForm(FlaskForm):
     
     submit = SubmitField('Actualizar Perfil')
 
-    # Validación Inteligente:
-    # Solo lanza error si el email existe Y es diferente al que ya tiene el usuario
     def validate_email(self, email):
         if email.data != current_user.email:
             user = User.query.filter_by(email=email.data).first()
@@ -54,9 +54,7 @@ class ProductForm(FlaskForm):
     price = FloatField('Precio (Gs.)', validators=[DataRequired()])
     description = TextAreaField('Descripción', validators=[DataRequired()])
     stock = IntegerField('Cantidad en Stock', validators=[DataRequired()])
-    # Colección
     model_type = StringField('Modelo / Colección (Opcional)')
-    # Selectores Múltiples (Se llenarán dinámicamente en la ruta)
     colors = SelectMultipleField('Colores Disponibles', coerce=int)
     sizes = SelectMultipleField('Tallas Disponibles', coerce=int)
     category = SelectField('Categoría', coerce=int)

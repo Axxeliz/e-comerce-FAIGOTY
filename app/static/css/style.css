@@ -27,6 +27,8 @@ body {
 /* Animación Smart Navbar */
 .navbar {
     transition: transform 0.3s ease-in-out;
+    padding-top: 0.8rem !important; /* Ajuste sutil para más aire */
+    padding-bottom: 0.8rem !important;
 }
 
 .navbar-hidden {
@@ -56,6 +58,8 @@ body {
     color: var(--faigothy-dark);
     font-weight: 500;
     transition: all 0.2s;
+    padding-left: 1rem !important; /* Mejor espaciado */
+    padding-right: 1rem !important;
 }
 
 .navbar-light .navbar-nav .nav-link:hover {
@@ -119,7 +123,7 @@ body {
     padding: 0.35em 0.5em;
 }
 
-/* --- TARJETAS DE PRODUCTO (HOVER) --- */
+/* --- TARJETAS DE PRODUCTO (HOVER) - MANTENIDO POR COMPATIBILIDAD --- */
 .product-card-hover {
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -201,4 +205,166 @@ footer .brand-font {
     .whatsapp-float i {
         font-size: 24px;
     }
+}
+
+/* =========================================================
+   NUEVO: MEJORAS DE LAYOUT & TARJETAS UNIFICADAS
+   ========================================================= */
+
+/* Adaptabilidad para monitores grandes */
+@media (min-width: 1400px) {
+    .container { max-width: 1320px; }
+}
+@media (min-width: 1600px) {
+    .container { max-width: 1500px; }
+}
+
+/* Estilos Globales para Tarjetas de Producto (Home/Search/Detail) */
+.product-card {
+    background-color: #ffffff;
+    border: 1px solid rgba(0,0,0,0.04);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
+}
+
+.card-img-wrapper {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Hover Carrusel */
+.hover-carousel {
+    transition: opacity 0.3s ease;
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+}
+
+/* Botón Favoritos (Redondo y Flotante en Tarjeta) */
+.card-wishlist-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    border: none;
+    background-color: #ffffff;
+    color: #ccc;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.card-wishlist-btn:hover {
+    color: #9b59b6; /* Lavanda */
+    transform: scale(1.1);
+    background: #fff;
+}
+
+.card-wishlist-btn.active {
+    color: #9b59b6;
+}
+
+.card-wishlist-btn i { margin-top: 1px; }
+
+/* Animación Pop al dar like */
+@keyframes heartPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+}
+
+.card-wishlist-btn.animating i {
+    animation: heartPop 0.4s ease-out forwards;
+}
+
+/* --- Botón Acción Lavanda: Outline al inicio, Sólido al hover) --- */
+.action-btn-lavanda {
+    background-color: transparent !important; /* Fondo transparente forzado */
+    border: 2px solid #9b59b6 !important;    /* Borde lavanda visible */
+    color: #9b59b6 !important;             /* Texto lavanda */
+    padding-top: 0.4rem;                   /* Ajuste ligero de padding */
+    padding-bottom: 0.4rem;
+    transition: all 0.3s ease;
+    font-weight: 700 !important;           /* Texto más grueso para que resalte */
+}
+
+.action-btn-lavanda:hover {
+    background-color: #9b59b6 !important; /* Fondo sólido al pasar el mouse */
+    color: #ffffff !important;          /* Texto blanco */
+    box-shadow: 0 5px 15px rgba(155, 89, 182, 0.4);
+    transform: translateY(-2px);
+}
+
+.action-btn-lavanda i {
+    margin-right: 4px;
+}
+
+/* --- BOTONES DUALES EN TARJETA --- */
+.card-buttons-wrapper {
+    display: flex;
+    gap: 0.5rem; /* Espacio entre botones */
+    margin-top: auto;
+    width: 100%;
+}
+
+/* Botón "Agregar al carrito" (Icono, pequeño) */
+.btn-card-icon {
+    width: 40px;
+    height: 35px; /* Altura igualada */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--faigothy-dark);
+    color: var(--faigothy-dark);
+    background: transparent;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    flex-shrink: 0; /* No se encoge */
+}
+
+.btn-card-icon:hover {
+    background-color: var(--faigothy-dark);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+/* Botón "Comprar Ahora" (Texto, grande, Lavanda) */
+.btn-card-buy {
+    flex-grow: 1; /* Ocupa el resto del espacio */
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #9b59b6; /* Lavanda */
+    border: 1px solid #9b59b6;
+    color: white;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    text-decoration: none !important; /* Por si es un link <a> */
+}
+
+.btn-card-buy:hover {
+    background-color: #8e44ad;
+    border-color: #8e44ad;
+    color: white;
+    box-shadow: 0 4px 10px rgba(155, 89, 182, 0.4);
+    transform: translateY(-2px);
+}
+
+/* Ajustes para el Modal de Selección Rápida */
+.quick-buy-options .btn-check:checked + .btn-outline-dark {
+    background-color: #9b59b6;
+    border-color: #9b59b6;
+    color: white;
 }

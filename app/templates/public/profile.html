@@ -3,132 +3,239 @@
 {% block title %}Mi Perfil - Faigothy{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <div class="row">
-        <div class="col-md-4 mb-4">
-            <div class="card shadow-sm border-0">
-                <div class="card-body text-center">
-                    <img src="{{ image_file }}" class="rounded-circle mb-3 border shadow-sm" style="width: 150px; height: 150px; object-fit: cover;">
-                    <h4 class="mb-0 fw-bold">{{ current_user.name }}</h4>
-                    <p class="text-muted small">{{ current_user.email }}</p>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/public/profile.css') }}">
+
+<div class="container py-5">
+    
+    <div class="d-md-none text-center mb-4">
+        <div class="position-relative d-inline-block">
+            <img src="{{ image_file }}" class="profile-img-mobile shadow-sm" alt="Foto de perfil">
+            <button class="btn btn-sm btn-dark rounded-circle position-absolute bottom-0 end-0 border border-white" onclick="document.getElementById('pills-settings-tab').click()">
+                <i class="bi bi-pencil"></i>
+            </button>
+        </div>
+        <h3 class="fw-bold mt-2 mb-0">{{ current_user.name }}</h3>
+        <p class="text-muted small">{{ current_user.email }}</p>
+    </div>
+
+    <div class="row g-4">
+        
+        <div class="col-md-4 col-lg-3 d-none d-md-block">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-4 sticky-top" style="top: 100px; z-index: 1;">
+                <div class="position-relative d-inline-block mx-auto mb-3">
+                    <img src="{{ image_file }}" class="profile-img-desktop shadow-sm" id="sidebar-profile-img" alt="Foto de perfil">
                 </div>
-            </div>
-
-            <div class="card shadow-sm mt-3 border-0">
-                <div class="card-header bg-white fw-bold border-bottom">
-                    <i class="bi bi-pencil-square me-2"></i> Editar Información
-                </div>
-                <div class="card-body">
-                    <form method="POST" action="" enctype="multipart/form-data">
-                        {{ form.hidden_tag() }}
-                        
-                        <div class="mb-3">
-                            {{ form.name.label(class="form-label small fw-bold") }}
-                            {% if form.name.errors %}
-                                {{ form.name(class="form-control is-invalid") }}
-                                <div class="invalid-feedback">
-                                    {% for error in form.name.errors %} {{ error }} {% endfor %}
-                                </div>
-                            {% else %}
-                                {{ form.name(class="form-control") }}
-                            {% endif %}
-                        </div>
-
-                        <div class="mb-3">
-                            {{ form.phone.label(class="form-label small fw-bold") }}
-                            {% if form.phone.errors %}
-                                {{ form.phone(class="form-control is-invalid") }}
-                                <div class="invalid-feedback">
-                                    {% for error in form.phone.errors %} {{ error }} {% endfor %}
-                                </div>
-                            {% else %}
-                                {{ form.phone(class="form-control") }}
-                            {% endif %}
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-muted">Cambiar Foto de Perfil</label>
-                            {{ form.picture(class="form-control form-control-sm") }}
-                            {% if form.picture.errors %}
-                                {% for error in form.picture.errors %}
-                                    <span class="text-danger small">{{ error }}</span>
-                                {% endfor %}
-                            {% endif %}
-                        </div>
-
-                        <div class="d-grid">
-                            {{ form.submit(class="btn btn-dark btn-sm rounded-pill") }}
-                        </div>
-                    </form>
+                <h5 class="fw-bold text-dark mb-1">{{ current_user.name }}</h5>
+                <p class="text-muted small mb-4 text-truncate" title="{{ current_user.email }}">{{ current_user.email }}</p>
+                
+                <div class="nav flex-column nav-pills custom-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                    <button class="nav-link active text-start mb-2" id="pills-orders-tab" data-bs-toggle="pill" data-bs-target="#pills-orders" type="button">
+                        <i class="bi bi-box-seam me-2"></i> Mis Pedidos
+                    </button>
+                    <button class="nav-link text-start mb-2" id="pills-custom-tab" data-bs-toggle="pill" data-bs-target="#pills-custom" type="button">
+                        <i class="bi bi-stars me-2"></i> Diseños Propios
+                    </button>
+                    <button class="nav-link text-start" id="pills-settings-tab" data-bs-toggle="pill" data-bs-target="#pills-settings" type="button">
+                        <i class="bi bi-gear me-2"></i> Editar Perfil
+                    </button>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-8">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
-                    <h5 class="mb-0 fw-bold"><i class="bi bi-bag-check me-2"></i> Mis Pedidos</h5>
-                    <span class="badge bg-secondary">{{ orders|length }} totales</span>
-                </div>
-                <div class="card-body p-0">
+        <div class="col-md-8 col-lg-9">
+            <div class="tab-content" id="v-pills-tabContent">
+                
+                <div class="tab-pane fade show active" id="pills-orders" role="tabpanel">
+                    <h4 class="brand-font mb-4 border-start border-4 border-dark ps-3">Historial de Compras</h4>
+                    
                     {% if orders %}
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr class="small text-uppercase">
-                                        <th class="ps-4">Orden</th>
-                                        <th>Fecha</th>
-                                        <th>Estado</th>
-                                        <th>Total</th>
-                                        <th class="text-center">Acción</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for order in orders %}
-                                    <tr>
-                                        <td class="ps-4"><strong>#{{ order.id }}</strong></td>
-                                        <td class="text-muted small">{{ order.date_ordered.strftime('%d/%m/%Y') }}</td>
-                                        <td>
-                                            {% if order.status == 'Pendiente' %}
-                                                <span class="badge bg-warning text-dark px-3 rounded-pill">Pendiente</span>
-                                            {% elif order.status == 'Enviado' %}
-                                                <span class="badge bg-primary px-3 rounded-pill">En camino 🚚</span>
-                                            {% elif order.status == 'Entregado' %}
-                                                <span class="badge bg-success px-3 rounded-pill">Entregado ✅</span>
-                                            {% else %}
-                                                <span class="badge bg-danger px-3 rounded-pill">{{ order.status }}</span>
-                                            {% endif %}
-                                        </td>
-                                        <td class="fw-bold text-dark">${{ order.total_price }}</td>
-                                        <td class="text-center pe-3">
-                                            <a href="{{ url_for('public.order_detail_user', order_id=order.id) }}" 
-                                               class="btn btn-sm btn-outline-dark rounded-pill px-3">
-                                                Ver Recibo
-                                            </a>
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
+                        <div class="accordion" id="ordersAccordion">
+                            {% for order in orders %}
+                            <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#order{{ order.id }}">
+                                        <div class="d-flex justify-content-between align-items-center w-100 me-3 flex-wrap gap-2">
+                                            <div>
+                                                <span class="fw-bold text-dark me-2">Pedido #{{ order.id }}</span>
+                                                <small class="text-muted">{{ order.date_ordered.strftime('%d/%m/%Y') }}</small>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <span class="fw-bold">Gs. {{ "{:,.0f}".format(order.total_price).replace(',', '.') }}</span>
+                                                {% if order.status == 'Pendiente' %}
+                                                    <span class="badge bg-warning text-dark rounded-pill">Pendiente</span>
+                                                {% elif order.status == 'Enviado' %}
+                                                    <span class="badge bg-primary rounded-pill">En camino</span>
+                                                {% elif order.status == 'Entregado' %}
+                                                    <span class="badge bg-success rounded-pill">Entregado</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger rounded-pill">{{ order.status }}</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="order{{ order.id }}" class="accordion-collapse collapse" data-bs-parent="#ordersAccordion">
+                                    <div class="accordion-body bg-light">
+                                        <div class="list-group list-group-flush rounded-3">
+                                            {% for item in order.items %}
+                                            <div class="list-group-item bg-white d-flex justify-content-between align-items-center p-3">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <img src="{{ url_for('static', filename='uploads/' + item.product.image_file) }}" class="rounded" width="50" height="50" style="object-fit: cover;">
+                                                    <div>
+                                                        <h6 class="mb-0 fw-bold">{{ item.product.name }}</h6>
+                                                        <small class="text-muted">
+                                                            {{ item.quantity }}x 
+                                                            {% if item.selected_color or item.selected_size %}
+                                                                ({{ item.selected_color if item.selected_color else '' }} {{ item.selected_size if item.selected_size else '' }})
+                                                            {% endif %}
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                                
+                                                {% if order.status == 'Entregado' %}
+                                                    <button class="btn btn-sm btn-outline-warning rounded-pill review-btn" 
+                                                            data-bs-toggle="modal" 
+                                                            data-bs-target="#reviewModal"
+                                                            data-product-id="{{ item.product.id }}"
+                                                            data-product-name="{{ item.product.name }}"
+                                                            data-product-img="{{ url_for('static', filename='uploads/' + item.product.image_file) }}">
+                                                        <i class="bi bi-star-fill me-1"></i> Calificar
+                                                    </button>
+                                                {% endif %}
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                        <div class="text-end mt-3">
+                                            <a href="{{ url_for('public.order_detail_user', order_id=order.id) }}" class="btn btn-dark btn-sm rounded-pill">Ver Recibo Completo</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
                         </div>
                     {% else %}
-                        <div class="text-center py-5">
-                            <i class="bi bi-cart-x text-muted display-4"></i>
-                            <h5 class="text-muted mt-3">No tienes compras registradas aún.</h5>
-                            <a href="{{ url_for('public.home') }}" class="btn btn-primary mt-2 rounded-pill">Comenzar a comprar</a>
+                        <div class="text-center py-5 bg-light rounded-4">
+                            <i class="bi bi-bag mb-3 display-4 text-muted opacity-50"></i>
+                            <h5 class="text-muted">Aún no has realizado compras.</h5>
+                            <a href="{{ url_for('public.home') }}" class="btn btn-outline-dark rounded-pill mt-3">Ir al Catálogo</a>
                         </div>
                     {% endif %}
                 </div>
-            </div>
-            
-            <div class="alert alert-info mt-4 border-0 shadow-sm d-flex align-items-center">
-                <i class="bi bi-info-circle-fill fs-4 me-3"></i>
-                <div>
-                    <small class="d-block fw-bold">¿Tienes dudas con tu pedido?</small>
-                    <small>Escríbenos directamente a nuestro WhatsApp de soporte para una atención rápida.</small>
+
+                <div class="tab-pane fade" id="pills-custom" role="tabpanel">
+                    <h4 class="brand-font mb-4 border-start border-4 border-dark ps-3">Solicitudes de Diseño</h4>
+                    {% if custom_orders %}
+                        {% for custom in custom_orders %}
+                        <div class="card border-0 shadow-sm mb-3 rounded-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <h6 class="fw-bold">Solicitud del {{ custom.date_requested.strftime('%d/%m/%Y') }}</h6>
+                                    <span class="badge bg-info text-dark">En revisión</span>
+                                </div>
+                                <p class="small text-muted mb-0 text-truncate">{{ custom.details }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5 bg-light rounded-4">
+                            <i class="bi bi-magic mb-3 display-4 text-muted opacity-50"></i>
+                            <h5 class="text-muted">No tienes solicitudes personalizadas.</h5>
+                            <a href="{{ url_for('public.custom_order') }}" class="btn btn-dark rounded-pill mt-3">Crear Solicitud</a>
+                        </div>
+                    {% endif %}
                 </div>
+
+                <div class="tab-pane fade" id="pills-settings" role="tabpanel">
+                    <h4 class="brand-font mb-4 border-start border-4 border-dark ps-3">Editar Información</h4>
+                    
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-body p-4">
+                            <form method="POST" action="" enctype="multipart/form-data" id="profileForm">
+                                {{ form.hidden_tag() }}
+                                
+                                <div class="text-center mb-4">
+                                    <div class="position-relative d-inline-block">
+                                        <img src="{{ image_file }}" id="preview-img" class="rounded-circle shadow-sm border" style="width: 120px; height: 120px; object-fit: cover;">
+                                        <label for="picture" class="btn btn-sm btn-dark rounded-circle position-absolute bottom-0 end-0" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                            <i class="bi bi-camera-fill"></i>
+                                        </label>
+                                        {{ form.picture(class="d-none", onchange="previewImage(event)") }}
+                                    </div>
+                                    <div class="small text-muted mt-2">Haz clic en la cámara para cambiar</div>
+                                    {% if form.picture.errors %}
+                                        {% for error in form.picture.errors %}
+                                            <div class="text-danger small mt-1">{{ error }}</div>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-md-12">
+                                        <label class="form-label small fw-bold text-muted">Nombre Completo</label>
+                                        {{ form.name(class="form-control rounded-pill bg-light border-0 px-3") }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold text-muted">Email</label>
+                                        {{ form.email(class="form-control rounded-pill bg-light border-0 px-3") }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold text-muted">Teléfono</label>
+                                        {{ form.phone(class="form-control rounded-pill bg-light border-0 px-3") }}
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 text-end">
+                                    {{ form.submit(class="btn btn-dark rounded-pill px-4 shadow-sm action-btn-lavanda text-white", value="Guardar Cambios") }}
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Calificar Producto</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex align-items-center gap-3 mb-4 bg-light p-3 rounded-3">
+                    <img id="review-prod-img" src="" width="60" height="60" class="rounded object-fit-cover">
+                    <div>
+                        <small class="text-muted d-block">Estás opinando sobre:</small>
+                        <h6 id="review-prod-name" class="fw-bold mb-0"></h6>
+                    </div>
+                </div>
+
+                <form id="reviewForm" method="POST" action="">
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-bold small text-muted">TU CALIFICACIÓN</label>
+                        <div class="star-rating d-flex justify-content-center flex-row-reverse gap-2">
+                            <input type="radio" name="rating" id="star5" value="5" required><label for="star5" title="Excelente"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" name="rating" id="star4" value="4"><label for="star4" title="Bueno"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" name="rating" id="star3" value="3"><label for="star3" title="Regular"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" name="rating" id="star2" value="2"><label for="star2" title="Malo"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" name="rating" id="star1" value="1"><label for="star1" title="Pésimo"><i class="bi bi-star-fill"></i></label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">TU OPINIÓN</label>
+                        <textarea class="form-control bg-light border-0 rounded-3" name="content" rows="3" placeholder="¿Qué te pareció el producto?" required></textarea>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-dark rounded-pill action-btn-lavanda text-white">Publicar Reseña</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/public/profile.js') }}"></script>
 {% endblock %}

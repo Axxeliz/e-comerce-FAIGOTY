@@ -1,0 +1,44 @@
+/* --- GENERAL --- */
+.ls-1 {
+    letter-spacing: 1px;
+    font-size: 0.75rem;
+}
+
+.object-fit-cover {
+    object-fit: cover;
+}
+
+/* Colores de Marca */
+.text-purple { color: #9b59b6 !important; }
+.bg-purple { background-color: #9b59b6 !important; color: white; }
+.bg-warning-subtle { background-color: #fff3cd !important; }
+
+/* --- MAPA --- */
+#user-map {
+    z-index: 1;
+    background-color: #f8f9fa;
+}
+
+/* --- ICONOS DE ESTADO --- */
+.display-4 {
+    font-size: 3rem; /* Icono grande pero no gigante */
+}
+
+/* --- SISTEMA DE ESTRELLAS --- */
+.star-rating {
+    direction: rtl;
+    display: inline-flex;
+    font-size: 1.8rem;
+    gap: 5px;
+}
+.star-rating input { display: none; }
+.star-rating label {
+    color: #ddd;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.star-rating input:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: #ffc107;
+}

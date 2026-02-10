@@ -1,176 +1,188 @@
 {% extends "base.html" %}
-
 {% block title %}{{ legend }}{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/product_form.css') }}">
+<style>
+    /* --- ESTILOS EXCLUSIVOS PARA SELECCIÓN DE VARIANTES (CHIPS) --- */
+    
+    /* El botón base (deseleccionado) */
+    .btn-select-option {
+        color: #6c757d;
+        border: 1px solid #dee2e6;
+        background-color: white;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 0.5rem 1rem;
+        transition: all 0.2s ease-in-out;
+    }
 
-<div class="row justify-content-center">
-    <div class="col-md-10 col-lg-9">
-        <div class="card shadow border-0 rounded-3 overflow-hidden">
-            <div class="card-header bg-dark text-white py-3">
-                <h4 class="mb-0 fs-5 text-uppercase ls-1">
-                    <i class="bi bi-pencil-square me-2"></i> {{ legend }}
-                </h4>
+    /* Efecto Hover */
+    .btn-select-option:hover {
+        border-color: #9b59b6;
+        color: #9b59b6;
+        transform: translateY(-1px);
+    }
+
+    /* ESTADO SELECCIONADO (CHECKED) - LAVANDA */
+    .btn-check:checked + .btn-select-option {
+        background-color: #9b59b6;
+        border-color: #9b59b6;
+        color: white;
+        box-shadow: 0 4px 6px rgba(155, 89, 182, 0.3);
+    }
+
+    /* Ajuste para imágenes en móvil */
+    .preview-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap: 10px;
+    }
+</style>
+
+<div class="container py-4 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            
+            <div class="mb-4">
+                <a href="{{ url_for('admin.inventory') }}" class="text-decoration-none text-muted fw-bold">
+                    <i class="bi bi-arrow-left me-1"></i> Volver al Inventario
+                </a>
             </div>
 
-            <div class="card-body p-4 p-lg-5">
-                <form method="POST" action="" enctype="multipart/form-data" id="main-product-form">
-                    {{ form.hidden_tag() }}
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-purple text-white py-3">
+                    <h5 class="mb-0 fw-bold text-uppercase ls-1">
+                        <i class="bi bi-pencil-square me-2"></i> {{ legend }}
+                    </h5>
+                </div>
 
-                    <div class="mb-4">
-                        {{ form.name.label(class="form-label fw-bold small text-muted text-uppercase") }}
-                        {{ form.name(class="form-control shadow-sm" + (" is-invalid" if form.name.errors else "")) }}
-                        {% for error in form.name.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
-                    </div>
+                <div class="card-body p-4 p-lg-5">
+                    <form method="POST" action="" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
 
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-6">
-                            {{ form.category.label(class="form-label fw-bold small text-muted text-uppercase") }}
-                            {{ form.category(class="form-select shadow-sm") }}
+                        <div class="mb-4">
+                            {{ form.name.label(class="form-label fw-bold small text-muted text-uppercase") }}
+                            {{ form.name(class="form-control form-control-lg rounded-3 shadow-sm", placeholder="Ej: Anillo de Plata 925") }}
+                            {% for error in form.name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
                         </div>
-                        <div class="col-md-6">
-                            {{ form.model_type.label(class="form-label fw-bold small text-muted text-uppercase") }}
-                            {{ form.model_type(class="form-control shadow-sm") }}
-                        </div>
-                    </div>
 
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-6">
-                            {{ form.price.label(class="form-label fw-bold small text-muted text-uppercase") }}
-                            <div class="input-group shadow-sm">
-                                <span class="input-group-text bg-white fw-bold">Gs.</span>
-                                {{ form.price(class="form-control") }}
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                {{ form.category.label(class="form-label fw-bold small text-muted text-uppercase") }}
+                                {{ form.category(class="form-select rounded-3 shadow-sm py-2") }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.model_type.label(class="form-label fw-bold small text-muted text-uppercase") }}
+                                {{ form.model_type(class="form-control rounded-3 shadow-sm py-2", placeholder="Ej: Ajustable") }}
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            {{ form.stock.label(class="form-label fw-bold small text-muted text-uppercase") }}
-                            {{ form.stock(class="form-control shadow-sm") }}
-                        </div>
-                    </div>
 
-                    <div class="card bg-light border-0 mb-4 rounded-3">
-                        <div class="card-body p-4">
-                            <h6 class="fw-bold mb-3 text-uppercase text-muted small">
-                                <i class="bi bi-sliders me-2"></i> Variantes
-                            </h6>
-                            <div class="row g-4">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold small text-dark">Colores</label>
-                                    <div class="bg-white p-3 border rounded-3 shadow-sm overflow-auto" style="max-height: 160px;">
-                                        {% for value, label in form.colors.choices %}
-                                        <div class="form-check mb-1">
-                                            <input class="form-check-input" type="checkbox" name="colors" value="{{ value }}" id="color_{{ value }}"
-                                                {% if form.colors.data and value|int in form.colors.data %}checked{% endif %}>
-                                            <label class="form-check-label small" for="color_{{ value }}">{{ label }}</label>
-                                        </div>
-                                        {% endfor %}
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold small text-dark">Tallas</label>
-                                    <div class="bg-white p-3 border rounded-3 shadow-sm overflow-auto" style="max-height: 160px;">
-                                        {% for value, label in form.sizes.choices %}
-                                        <div class="form-check mb-1">
-                                            <input class="form-check-input" type="checkbox" name="sizes" value="{{ value }}" id="size_{{ value }}"
-                                                {% if form.sizes.data and value|int in form.sizes.data %}checked{% endif %}>
-                                            <label class="form-check-label small" for="size_{{ value }}">{{ label }}</label>
-                                        </div>
-                                        {% endfor %}
-                                    </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                {{ form.price.label(class="form-label fw-bold small text-muted text-uppercase") }}
+                                <div class="input-group shadow-sm">
+                                    <span class="input-group-text bg-light fw-bold border-end-0">Gs.</span>
+                                    {{ form.price(class="form-control border-start-0 py-2") }}
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="mb-5">
-                        {{ form.description.label(class="form-label fw-bold small text-muted text-uppercase") }}
-                        {{ form.description(class="form-control shadow-sm", rows="4") }}
-                    </div>
-
-                    <hr class="my-4 opacity-10">
-
-                    <div class="row g-4">
-                        <div class="col-md-6">
-                            <label class="form-label fw-bold small text-muted text-uppercase">Imagen Portada</label>
-                            {{ form.image(class="form-control mb-3 shadow-sm") }}
-                            {% if product %}
-                                <div class="text-center p-2 border rounded-3 bg-light d-inline-block">
-                                    <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="img-thumbnail border-0" width="140">
-                                    <small class="d-block text-muted mt-2">Portada Actual</small>
-                                </div>
-                            {% endif %}
+                            <div class="col-md-6">
+                                {{ form.stock.label(class="form-label fw-bold small text-muted text-uppercase") }}
+                                {{ form.stock(class="form-control rounded-3 shadow-sm py-2") }}
+                            </div>
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label fw-bold small text-muted text-uppercase">Agregar a Galería</label>
-                            <input type="file" name="extra_images" class="form-control shadow-sm mb-3" multiple>
-                            <div id="new-previews-container" class="d-flex flex-wrap gap-2 mt-2"></div>
-                        </div>
-                    </div>
+                        <hr class="my-4 opacity-10">
 
-                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-5 pt-4 border-top">
-                        <a href="{{ url_for('admin.inventory') }}" class="btn btn-light px-4 border">Cancelar</a>
-                        <button type="submit" class="btn btn-dark px-5 fw-bold text-uppercase ls-1">Guardar Cambios</button>
-                    </div>
-                </form> {% if product and product.images %}
-                <div class="mt-5 pt-4 border-top">
-                    <h6 class="fw-bold small text-muted text-uppercase mb-3">Galería Actual (Clic en la X para borrar)</h6>
-                    <div class="d-flex flex-wrap gap-3">
-                        {% for img in product.images %}
-                            <div class="gallery-thumbnail-container position-relative">
-                                <img src="{{ url_for('static', filename='uploads/' + img.image_file) }}" class="gallery-img-preview border rounded shadow-sm">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-muted text-uppercase d-block mb-3">
+                                <i class="bi bi-palette-fill me-1"></i> Colores Disponibles
+                            </label>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for value, label in form.colors.choices %}
+                                    <input type="checkbox" class="btn-check" name="colors" id="color_{{ value }}" value="{{ value }}" 
+                                           autocomplete="off"
+                                           {% if form.colors.data and value|int in form.colors.data %}checked{% endif %}>
+                                    <label class="btn btn-select-option rounded-pill shadow-sm" for="color_{{ value }}">
+                                        {{ label }}
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-muted text-uppercase d-block mb-3">
+                                <i class="bi bi-rulers me-1"></i> Tallas Disponibles
+                            </label>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for value, label in form.sizes.choices %}
+                                    <input type="checkbox" class="btn-check" name="sizes" id="size_{{ value }}" value="{{ value }}" 
+                                           autocomplete="off"
+                                           {% if form.sizes.data and value|int in form.sizes.data %}checked{% endif %}>
+                                    <label class="btn btn-select-option rounded-pill shadow-sm" for="size_{{ value }}">
+                                        {{ label }}
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <hr class="my-4 opacity-10">
+
+                        <div class="mb-4">
+                            {{ form.description.label(class="form-label fw-bold small text-muted text-uppercase") }}
+                            {{ form.description(class="form-control rounded-3 shadow-sm", rows="4") }}
+                        </div>
+
+                        <div class="card bg-light border-0 rounded-4 p-3 mb-4">
+                            <h6 class="fw-bold text-muted text-uppercase small mb-3">Multimedia</h6>
+                            
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Imagen Principal</label>
+                                {{ form.image(class="form-control rounded-3") }}
+                                {% if product %}
+                                    <div class="mt-2">
+                                        <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" class="rounded shadow-sm border" width="80" height="80" style="object-fit: cover;">
+                                        <span class="ms-2 small text-muted">Actual</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Galería Adicional</label>
+                                <input type="file" name="extra_images" multiple class="form-control rounded-3">
                                 
-                                <form action="{{ url_for('admin.delete_gallery_image', image_id=img.id) }}" method="POST" style="position: absolute; top: -10px; right: -10px;">
-                                    <button type="submit" class="btn btn-danger btn-sm rounded-circle shadow-sm p-0 d-flex align-items-center justify-content-center" 
-                                            style="width: 24px; height: 24px;"
-                                            onclick="return confirm('¿Eliminar esta foto?')">
-                                        <i class="bi bi-x" style="font-size: 1.2rem;"></i>
-                                    </button>
-                                </form>
+                                {% if product and product.images %}
+                                <div class="mt-3">
+                                    <label class="small text-muted d-block mb-2">Imágenes guardadas:</label>
+                                    <div class="preview-container">
+                                        {% for img in product.images %}
+                                        <div class="position-relative">
+                                            <img src="{{ url_for('static', filename='uploads/' + img.image_file) }}" 
+                                                 class="w-100 rounded border shadow-sm" 
+                                                 style="height: 80px; object-fit: cover;">
+                                            
+                                            <form action="{{ url_for('admin.delete_gallery_image', image_id=img.id) }}" method="POST" class="position-absolute top-0 end-0 mt-1 me-1">
+                                                <button type="submit" class="btn btn-danger btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center shadow" 
+                                                        style="width: 22px; height: 22px;" 
+                                                        onclick="return confirm('¿Borrar?')">
+                                                    <span style="font-size: 12px;">&times;</span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
                             </div>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
-            </div>
-        </div>
+                        </div>
 
-        {% if product and product.logs %}
-        <div class="card mt-5 shadow-sm border-0 rounded-3 overflow-hidden">
-            <div class="card-header bg-secondary text-white py-3">
-                <h5 class="mb-0 fs-6 text-uppercase ls-1"><i class="bi bi-clock-history me-2"></i> Registro de Stock</h5>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover table-stock-logs mb-0 align-middle">
-                        <thead>
-                            <tr>
-                                <th class="ps-4 py-3">Fecha</th>
-                                <th class="text-center">Variación</th>
-                                <th class="pe-4">Concepto</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for log in product.logs %}
-                            <tr>
-                                <td class="ps-4 text-muted small">{{ log.date.strftime('%d/%m/%Y %H:%M') }}</td>
-                                <td class="text-center">
-                                    <span class="badge {% if log.change > 0 %}bg-success-subtle text-success border-success-subtle border{% else %}bg-danger-subtle text-danger border-danger-subtle border{% endif %} rounded-pill px-3">
-                                        {{ "+" if log.change > 0 }}{{ log.change }}
-                                    </span>
-                                </td>
-                                <td class="small text-secondary">{{ log.reason }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-5">
+                            <a href="{{ url_for('admin.inventory') }}" class="btn btn-light rounded-pill px-4 border fw-bold order-1 order-md-0">Cancelar</a>
+                            <button type="submit" class="btn btn-purple rounded-pill px-5 fw-bold shadow-sm text-white order-0 order-md-1" style="background-color: #9b59b6;">Guardar Producto</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
-        {% endif %}
     </div>
 </div>
-
-<script src="{{ url_for('static', filename='js/admin/image_previews.js') }}"></script>
 {% endblock %}

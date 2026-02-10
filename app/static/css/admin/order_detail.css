@@ -1,32 +1,70 @@
-/* Estilo del Mapa para Administración */
+/* --- MAPA --- */
 #admin-map {
-    height: 500px;
-    width: 100%;
     z-index: 1;
+    background-color: #f8f9fa;
 }
 
-/* Comprobante de Pago */
-.receipt-preview {
-    max-height: 250px;
-    object-fit: contain;
-    cursor: pointer;
-    transition: transform 0.2s ease;
+/* --- ESTILOS GENERALES --- */
+.ls-1 {
+    letter-spacing: 1px;
+    font-size: 0.75rem;
 }
 
-.receipt-preview:hover {
-    transform: scale(1.02);
+.object-fit-cover {
+    object-fit: cover;
 }
 
-/* Tipografía Logística */
-.text-uppercase.small {
-    letter-spacing: 0.5px;
+/* --- COLORES SÓLIDOS (LAVANDA FAIGOTHY) --- */
+.bg-purple {
+    background-color: #9b59b6 !important;
+    color: white !important;
 }
 
-/* Ajustes de bordes y tarjetas */
+/* Botón sólido lavanda con hover */
+.btn-purple {
+    background-color: #9b59b6;
+    border-color: #9b59b6;
+    color: white;
+    transition: all 0.2s ease;
+}
+
+.btn-purple:hover {
+    background-color: #8e44ad; /* Un tono más oscuro al pasar el mouse */
+    border-color: #8e44ad;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* --- COMPROBANTE --- */
+.hover-scale {
+    transition: transform 0.3s ease;
+    cursor: zoom-in;
+}
+
+.hover-scale:hover {
+    transform: scale(1.03);
+}
+
+/* --- TARJETAS --- */
 .card-header {
-    border-bottom: 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
 }
 
-.list-group-item {
-    border-color: rgba(0,0,0,0.05);
+/* Dropdown Menu - Más bonito */
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* Ajustes Responsive */
+@media (max-width: 576px) {
+    .btn-outline-dark {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        font-size: 0.9rem;
+    }
 }

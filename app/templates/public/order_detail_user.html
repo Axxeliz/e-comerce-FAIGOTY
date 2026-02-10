@@ -1,80 +1,166 @@
 {% extends "base.html" %}
-{% block title %}Pedido #{{ order.id }}{% endblock %}
+{% block title %}Mi Pedido #{{ order.id }}{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <div class="mb-4">
-        <a href="{{ url_for('public.profile') }}" class="btn btn-link text-dark p-0 text-decoration-none">
-            <i class="bi bi-arrow-left"></i> Volver a mi perfil
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/public/order_detail_user.css') }}">
+
+<div class="container py-5">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{{ url_for('public.profile') }}" class="btn btn-outline-dark rounded-pill px-4 fw-bold shadow-sm">
+            <i class="bi bi-arrow-left me-2"></i> Volver a mi perfil
         </a>
+        <div class="text-end">
+            <span class="text-muted text-uppercase small fw-bold ls-1 d-block">Pedido #{{ order.id }}</span>
+            <span class="fw-bold text-dark">{{ order.date_ordered.strftime('%d/%m/%Y') }}</span>
+        </div>
     </div>
 
     <div class="row g-4">
-        <div class="col-md-7">
-            <div class="card shadow-sm border-0 mb-4">
-                <div class="card-header bg-white py-3">
-                    <h5 class="mb-0 fw-bold">Productos en tu Pedido</h5>
+        <div class="col-lg-7">
+            
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="mb-0 fw-bold ps-2"><i class="bi bi-bag-heart-fill me-2 text-purple"></i> Tus Productos</h5>
                 </div>
-                <div class="card-body">
-                    <ul class="list-group list-group-flush">
-                        {% for item in order.items %}
-                        <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
-                            <div class="d-flex align-items-center">
-                                <img src="{{ url_for('static', filename='uploads/' + item.product.image_file) }}" 
-                                     class="rounded me-3 border" width="60" height="60" style="object-fit: cover;">
-                                <div>
-                                    <h6 class="mb-0 fw-bold">{{ item.product.name }}</h6>
-                                    <div class="small text-muted">
-                                        {% if item.selected_color %} <span class="me-2">Color: {{ item.selected_color }}</span> {% endif %}
-                                        {% if item.selected_size %} <span>Talla: {{ item.selected_size }}</span> {% endif %}
-                                    </div>
-                                    <small class="text-muted">{{ item.quantity }} unidad(es) x ${{ item.price_at_purchase }}</small>
+                <div class="list-group list-group-flush">
+                    {% for item in order.items %}
+                    <div class="list-group-item p-3">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ url_for('static', filename='uploads/' + item.product.image_file) }}" 
+                                 class="rounded border me-3 object-fit-cover" 
+                                 width="70" height="70">
+                            
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1 fw-bold text-dark">{{ item.product.name }}</h6>
+                                <div class="d-flex flex-wrap gap-2 mb-1">
+                                    {% if item.selected_color and item.selected_color != 'N/A' %}
+                                        <span class="badge bg-light text-secondary border">Color: {{ item.selected_color }}</span>
+                                    {% endif %}
+                                    {% if item.selected_size and item.selected_size != 'N/A' %}
+                                        <span class="badge bg-light text-secondary border">Talla: {{ item.selected_size }}</span>
+                                    {% endif %}
                                 </div>
+                                <small class="text-muted">{{ item.quantity }} x Gs. {{ "{:,.0f}".format(item.price_at_purchase).replace(',', '.') }}</small>
                             </div>
-                            <span class="fw-bold text-dark">${{ item.quantity * item.price_at_purchase }}</span>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                    
-                    <div class="mt-3 pt-3 border-top text-end">
-                        <p class="mb-1 text-muted">Subtotal: ${{ order.total_price + (order.discount_amount or 0) }}</p>
+
+                            <div class="text-end">
+                                <span class="fw-bold text-dark fs-6">Gs. {{ "{:,.0f}".format(item.subtotal).replace(',', '.') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="card-footer bg-light p-4">
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span>Subtotal</span>
+                            <span>Gs. {{ "{:,.0f}".format(order.total_price + (order.discount_amount or 0)).replace(',', '.') }}</span>
+                        </div>
                         {% if order.discount_amount %}
-                            <p class="mb-1 text-success">Descuento: -${{ order.discount_amount }}</p>
+                        <div class="d-flex justify-content-between text-success small fw-bold">
+                            <span>Descuento</span>
+                            <span>- Gs. {{ "{:,.0f}".format(order.discount_amount).replace(',', '.') }}</span>
+                        </div>
                         {% endif %}
-                        <h4 class="fw-bold text-primary">Total: ${{ order.total_price }}</h4>
+                        <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-1">
+                            <span class="fw-bold text-dark h5 mb-0">Total</span>
+                            <span class="fw-bold text-purple h4 mb-0">Gs. {{ "{:,.0f}".format(order.total_price).replace(',', '.') }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <h6 class="fw-bold text-uppercase small text-muted mb-3">Información de Envío</h6>
-                    <p class="mb-1"><strong>Recibe:</strong> {{ order.customer_name }}</p>
-                    <p class="mb-1"><strong>Teléfono:</strong> {{ order.customer_phone }}</p>
-                    <p class="mb-0 text-muted small italic">"{{ order.shipping_notes or 'Sin notas adicionales' }}"</p>
+            {% if order.status in ['Enviado', 'Entregado'] %}
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4">
+                <div class="card-header bg-warning-subtle py-3 border-0">
+                    <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-star-fill me-2 text-warning"></i> ¿Qué te pareció tu compra?</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for item in order.items %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-box-seam me-3 text-muted"></i>
+                                <span class="fw-bold text-dark small">{{ item.product.name }}</span>
+                            </div>
+                            <button class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-bold" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#reviewModal"
+                                    data-product-id="{{ item.product.id }}"
+                                    data-product-name="{{ item.product.name }}"
+                                    data-product-img="{{ url_for('static', filename='uploads/' + item.product.image_file) }}">
+                                Calificar
+                            </button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-uppercase small text-muted mb-3 ls-1">Información de Entrega</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Recibe</small>
+                            <span class="fw-bold">{{ order.customer_name }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Teléfono</small>
+                            <span class="fw-bold">{{ order.customer_phone }}</span>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Notas</small>
+                            <span class="fst-italic">{{ order.shipping_notes or 'Sin notas adicionales' }}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-5">
-            <div class="card shadow-sm border-0 mb-4 bg-dark text-white">
-                <div class="card-body text-center py-4">
-                    <h6 class="text-uppercase small opacity-75">Estado de tu entrega</h6>
-                    <h2 class="fw-bold mb-0">
-                        {% if order.status == 'Pendiente' %} ⏳ {{ order.status }}
-                        {% elif order.status == 'Enviado' %} 🚚 En camino
-                        {% elif order.status == 'Entregado' %} ✅ Entregado
-                        {% else %} {{ order.status }} {% endif %}
-                    </h2>
+        <div class="col-lg-5">
+            
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4 text-center">
+                <div class="card-body py-4"> <h6 class="text-uppercase small text-muted fw-bold ls-1 mb-3">Estado Actual</h6>
+                    
+                    {% if order.status == 'Pendiente' %}
+                        <i class="bi bi-hourglass-split display-4 text-warning mb-2 d-block"></i>
+                        <h4 class="fw-bold text-dark">Pendiente</h4>
+                        <p class="text-muted small mb-0">Estamos verificando tu pedido.</p>
+                    
+                    {% elif order.status == 'En proceso' %}
+                        <i class="bi bi-box-seam display-4 text-info mb-2 d-block"></i>
+                        <h4 class="fw-bold text-dark">En proceso</h4>
+                        <p class="text-muted small mb-0">Estamos preparando tu paquete con cuidado.</p>
+
+                    {% elif order.status == 'Enviado' %}
+                        <i class="bi bi-truck display-4 text-purple mb-2 d-block"></i>
+                        <h4 class="fw-bold text-dark">En Camino</h4>
+                        <p class="text-muted small mb-0">¡Tu pedido va hacia ti!</p>
+
+                    {% elif order.status == 'Entregado' %}
+                        <i class="bi bi-check-circle-fill display-4 text-success mb-2 d-block"></i>
+                        <h4 class="fw-bold text-dark">Entregado</h4>
+                        <p class="text-muted small mb-0">¡Gracias por tu compra!</p>
+                    
+                    {% else %}
+                        <i class="bi bi-x-circle-fill display-4 text-danger mb-2 d-block"></i>
+                        <h4 class="fw-bold text-dark">Cancelado</h4>
+                    {% endif %}
                 </div>
             </div>
 
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-danger text-white">
-                    <h6 class="mb-0 small fw-bold"><i class="bi bi-geo-alt"></i> Tu Punto de Entrega</h6>
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-purple text-white py-3">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-geo-alt-fill me-2"></i> Tu Dirección de Entrega</h6>
                 </div>
                 <div class="card-body p-0">
-                    <div id="user-map" style="height: 300px;" 
+                    <div id="user-map" 
+                         style="height: 300px; width: 100%;"
                          data-lat="{{ order.latitude | default(-25.3375, true) }}" 
                          data-lng="{{ order.longitude | default(-57.5186, true) }}">
                     </div>
@@ -84,17 +170,43 @@
     </div>
 </div>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Calificar Producto</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center pt-0 pb-4">
+                <div class="mb-3 mt-3">
+                    <img id="reviewProductImg" src="" class="rounded border shadow-sm" width="80" height="80" style="object-fit: cover;">
+                    <h6 id="reviewProductName" class="fw-bold mt-2 text-dark">Nombre Producto</h6>
+                </div>
+                
+                <form id="reviewForm" action="#" method="POST">
+                    <input type="hidden" name="product_id" id="reviewProductId">
+                    <input type="hidden" name="order_id" value="{{ order.id }}">
+                    
+                    <div class="star-rating mb-3">
+                        <input type="radio" id="star5" name="rating" value="5" /><label for="star5"><i class="bi bi-star-fill"></i></label>
+                        <input type="radio" id="star4" name="rating" value="4" /><label for="star4"><i class="bi bi-star-fill"></i></label>
+                        <input type="radio" id="star3" name="rating" value="3" /><label for="star3"><i class="bi bi-star-fill"></i></label>
+                        <input type="radio" id="star2" name="rating" value="2" /><label for="star2"><i class="bi bi-star-fill"></i></label>
+                        <input type="radio" id="star1" name="rating" value="1" /><label for="star1"><i class="bi bi-star-fill"></i></label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <textarea class="form-control" placeholder="Comentario" id="comment" name="comment" style="height: 100px"></textarea>
+                        <label for="comment">Cuéntanos tu experiencia...</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 rounded-pill py-2 fw-bold">Enviar Reseña</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const mapDiv = document.getElementById('user-map');
-        const lat = parseFloat(mapDiv.dataset.lat);
-        const lng = parseFloat(mapDiv.dataset.lng);
-        
-        const map = L.map('user-map').setView([lat, lng], 16);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-        L.marker([lat, lng]).addTo(map).bindPopup("Tu dirección de entrega").openPopup();
-    });
-</script>
+<script src="{{ url_for('static', filename='js/public/order_detail_user.js') }}"></script>
 {% endblock %}

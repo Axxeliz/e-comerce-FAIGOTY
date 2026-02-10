@@ -5,89 +5,226 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/order_detail.css') }}">
 
-<div class="container py-4">
-    <div class="mb-4">
-        <a href="{{ url_for('admin.view_orders') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-            <i class="bi bi-arrow-left"></i> Volver a la lista
+<div class="container py-4 pb-5">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{{ url_for('admin.view_orders') }}" class="btn btn-outline-dark rounded-pill px-4 fw-bold shadow-sm">
+            <i class="bi bi-arrow-left me-2"></i> Volver
         </a>
+        <div class="text-end">
+            <small class="text-muted text-uppercase fw-bold ls-1 d-block mb-1">Fecha del Pedido</small>
+            <span class="fw-bold text-dark">{{ order.date_ordered.strftime('%d/%m/%Y %H:%M') }}</span>
+        </div>
     </div>
 
     <div class="row g-4">
-        <div class="col-md-5">
-            <div class="card shadow-sm border-0 mb-4 rounded-3 overflow-hidden">
+        
+        <div class="col-lg-7">
+            
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4">
                 <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
-                    <h5 class="mb-0">Pedido #{{ order.id }}</h5>
-                    <span class="badge bg-warning text-dark rounded-pill">{{ order.status }}</span>
-                </div>
-                <div class="card-body">
-                    <h6 class="fw-bold text-uppercase small text-muted mb-3">Datos del Cliente</h6>
-                    <p class="mb-1"><strong>Nombre:</strong> {{ order.customer_name }}</p>
-                    <p class="mb-1"><strong>Email:</strong> {{ order.customer_email }}</p>
-                    <p class="mb-3"><strong>Teléfono:</strong> 
-                        <a href="https://wa.me/{{ order.customer_phone }}" target="_blank" class="text-success text-decoration-none fw-bold">
-                            {{ order.customer_phone }} <i class="bi bi-whatsapp"></i>
-                        </a>
-                    </p>
-
-                    <h6 class="fw-bold text-uppercase small text-muted mb-3 border-top pt-3">Logística y Pago</h6>
-                    <p class="mb-1"><strong>Método:</strong> {{ order.payment_method }}</p>
-                    <p class="mb-3"><strong>Notas:</strong> <br>
-                        <span class="text-muted italic small">{{ order.shipping_notes or 'Sin referencias adicionales' }}</span>
-                    </p>
-
-                    {% if order.payment_receipt %}
-                    <div class="mt-3 pt-3 border-top">
-                        <h6 class="fw-bold text-uppercase small text-muted mb-2">Comprobante de Pago</h6>
-                        <a href="{{ url_for('static', filename='receipts/' + order.payment_receipt) }}" target="_blank">
-                            <img src="{{ url_for('static', filename='receipts/' + order.payment_receipt) }}" 
-                                 class="img-fluid rounded border shadow-sm receipt-preview">
-                        </a>
-                    </div>
+                    <h5 class="mb-0 fw-bold ps-2">Datos del Cliente</h5>
+                    {% if order.status == 'Pendiente' %}
+                        <span class="badge bg-warning text-dark rounded-pill px-3">Pendiente</span>
+                    {% elif order.status == 'En proceso' %}
+                        <span class="badge bg-info text-dark rounded-pill px-3">En proceso</span>
+                    {% elif order.status == 'Enviado' %}
+                        <span class="badge bg-purple rounded-pill px-3">Enviado</span>
+                    {% elif order.status == 'Entregado' %}
+                        <span class="badge bg-success rounded-pill px-3">Entregado</span>
+                    {% else %}
+                        <span class="badge bg-danger rounded-pill px-3">Cancelado</span>
                     {% endif %}
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="text-muted small text-uppercase fw-bold ls-1">Nombre</label>
+                            <p class="fw-bold fs-5 mb-0 text-dark">{{ order.customer_name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small text-uppercase fw-bold ls-1">WhatsApp</label>
+                            <a href="https://wa.me/{{ order.customer_phone|replace(' ', '')|replace('-', '') }}" target="_blank" class="d-flex align-items-center text-decoration-none text-success fw-bold fs-5">
+                                <i class="bi bi-whatsapp me-2"></i> {{ order.customer_phone }}
+                            </a>
+                        </div>
+                        <div class="col-12 border-top pt-3 mt-3">
+                            <label class="text-muted small text-uppercase fw-bold ls-1">Email</label>
+                            <p class="mb-0">{{ order.customer_email }}</p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-body">
-                    <h6 class="fw-bold text-uppercase small text-muted mb-3">Resumen de Productos</h6>
-                    <ul class="list-group list-group-flush">
-                        {% for item in order.items %}
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 small">
-                            <span>{{ item.quantity }}x {{ item.product.name }}</span>
-                            <span class="fw-bold">Gs. {{ "{:,.0f}".format(item.subtotal).replace(',', '.') }}</span>
-                        </li>
-                        {% endfor %}
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 border-top mt-2">
-                            <span class="fw-bold fs-5">Total Cobrado</span>
-                            <span class="fw-bold fs-5 text-primary">Gs. {{ "{:,.0f}".format(order.total_price).replace(',', '.') }}</span>
-                        </li>
-                    </ul>
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="mb-0 fw-bold text-uppercase text-muted ps-2">Productos Comprados</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for item in order.items %}
+                    <div class="list-group-item p-3 d-flex align-items-center">
+                        <img src="{{ url_for('static', filename='uploads/' + item.product.image_file) }}" 
+                             class="rounded border me-3 object-fit-cover" 
+                             width="70" height="70">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1 fw-bold text-dark">{{ item.product.name }}</h6>
+                            <div class="d-flex gap-2 mb-1">
+                                {% if item.selected_color and item.selected_color != 'N/A' %}
+                                    <span class="badge bg-light text-secondary border">Color: {{ item.selected_color }}</span>
+                                {% endif %}
+                                {% if item.selected_size and item.selected_size != 'N/A' %}
+                                    <span class="badge bg-light text-secondary border">Talla: {{ item.selected_size }}</span>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">{{ item.quantity }} x Gs. {{ "{:,.0f}".format(item.price_at_purchase).replace(',', '.') }}</small>
+                        </div>
+                        <div class="fw-bold text-dark">
+                            Gs. {{ "{:,.0f}".format(item.subtotal).replace(',', '.') }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="card-footer bg-light p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-uppercase fw-bold text-muted h6 mb-0">Total Final</span>
+                        <span class="fs-3 fw-bold text-dark">Gs. {{ "{:,.0f}".format(order.total_price).replace(',', '.') }}</span>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-7">
-            <div class="card shadow-sm border-0 h-100 rounded-3 overflow-hidden">
-                <div class="card-header bg-danger text-white py-3">
-                    <h5 class="mb-0 small fw-bold text-uppercase"><i class="bi bi-geo-alt-fill me-2"></i> Ubicación para Delivery</h5>
+        <div class="col-lg-5">
+            
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-4">
+                <div class="card-header bg-purple text-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-geo-alt-fill me-2"></i> Ubicación de Entrega</h6>
+                    <small class="opacity-75">GPS</small>
                 </div>
-                <div class="card-body p-0">
+                <div class="card-body p-0 position-relative">
                     <div id="admin-map" 
-                         data-lat="{{ order.latitude | default(-25.3375, true) }}" 
-                         data-lng="{{ order.longitude | default(-57.5186, true) }}"
+                         style="height: 400px; width: 100%;"
+                         data-lat="{{ order.latitude }}" 
+                         data-lng="{{ order.longitude }}"
                          data-name="{{ order.customer_name }}">
+                    </div>
+                    <div class="position-absolute bottom-0 start-0 w-100 p-2" style="z-index: 999; background: linear-gradient(transparent, rgba(0,0,0,0.8));">
+                        <div class="bg-white rounded-3 p-3 shadow-sm mx-2 mb-2">
+                            <small class="text-muted text-uppercase fw-bold ls-1 d-block">Dirección Escrita</small>
+                            <p class="mb-0 fw-bold text-dark text-truncate">{{ order.shipping_address }}</p>
+                            {% if order.shipping_notes %}
+                                <small class="text-danger d-block mt-1"><i class="bi bi-sticky-fill me-1"></i> {{ order.shipping_notes }}</small>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
                 <div class="card-footer bg-white border-top-0 p-3">
-                    <a href="https://www.google.com/maps/search/?api=1&query={{ order.latitude }},{{ order.longitude }}" 
-                       target="_blank" class="btn btn-danger w-100 rounded-pill py-2 fw-bold">
-                        <i class="bi bi-cursor-fill me-2"></i> Abrir Navegación en Google Maps
+                    <div class="dropdown">
+                        <button class="btn btn-purple w-100 rounded-pill py-2 fw-bold shadow-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-cursor-fill me-2"></i> Navegar / Abrir GPS
+                        </button>
+                        <ul class="dropdown-menu w-100 border-0 shadow-lg rounded-4 p-2">
+                            <li>
+                                <a class="dropdown-item rounded-pill py-2 mb-1" target="_blank"
+                                   href="https://www.google.com/maps/search/?api=1&query={{ order.latitude }},{{ order.longitude }}">
+                                    <i class="bi bi-google me-2 text-danger"></i> Google Maps
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item rounded-pill py-2 mb-1" target="_blank"
+                                   href="https://waze.com/ul?ll={{ order.latitude }},{{ order.longitude }}&navigate=yes">
+                                    <i class="bi bi-car-front-fill me-2 text-info"></i> Waze
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <a class="dropdown-item rounded-pill py-2 fw-bold bg-light" 
+                                   href="geo:{{ order.latitude }},{{ order.longitude }}?q={{ order.latitude }},{{ order.longitude }}({{ order.customer_name }})">
+                                    <i class="bi bi-phone-fill me-2 text-dark"></i> Abrir con App (Asigar/Otros)
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="mb-0 fw-bold text-uppercase text-muted ps-2">Información de Pago</h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted">Método:</span>
+                        <span class="fw-bold badge bg-light text-dark border fs-6">{{ order.payment_method }}</span>
+                    </div>
+
+                    {% if order.payment_receipt %}
+                        <div class="border rounded-3 p-2 bg-light text-center">
+                            <small class="text-muted d-block mb-2 text-uppercase fw-bold ls-1">Comprobante Adjunto</small>
+                            
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#receiptModal">
+                                <img src="{{ url_for('static', filename='receipts/' + order.payment_receipt) }}" 
+                                     class="img-fluid rounded shadow-sm hover-scale cursor-pointer" 
+                                     style="max-height: 200px; object-fit: contain;">
+                            </a>
+                            
+                            <div class="d-grid mt-2">
+                                <small class="text-muted fst-italic">Toca la imagen para revisar y verificar</small>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-secondary mb-3 text-center rounded-3">
+                            <i class="bi bi-cash-coin me-2"></i> Pago en Efectivo / Contraentrega
+                        </div>
+
+                        {% if order.status == 'Pendiente' %}
+                            <form action="{{ url_for('admin.update_order_status_post', order_id=order.id) }}" method="POST">
+                                <input type="hidden" name="status" value="En proceso">
+                                <button type="submit" class="btn btn-info text-dark w-100 rounded-pill py-2 fw-bold shadow-sm border border-info-subtle">
+                                    <i class="bi bi-check-circle-fill me-2"></i> Verificar Pedido
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% if order.payment_receipt %}
+<div class="modal fade" id="receiptModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-transparent border-0">
+            
+            <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 bg-white rounded-circle p-2 opacity-100 shadow" 
+                    style="z-index: 1055;" data-bs-dismiss="modal"></button>
+
+            <div class="modal-body text-center p-0">
+                <img src="{{ url_for('static', filename='receipts/' + order.payment_receipt) }}" 
+                     class="img-fluid rounded-4 shadow-lg mb-3" 
+                     style="max-height: 80vh; object-fit: contain; background-color: #fff;">
+                
+                <div class="d-flex justify-content-center gap-3">
+                    
+                    <a href="{{ url_for('static', filename='receipts/' + order.payment_receipt) }}" download class="btn btn-light rounded-pill px-4 fw-bold shadow-sm">
+                        <i class="bi bi-download me-2"></i> Descargar
                     </a>
+
+                    {% if order.status == 'Pendiente' %}
+                    <form action="{{ url_for('admin.update_order_status_post', order_id=order.id) }}" method="POST" class="d-inline">
+                        <input type="hidden" name="status" value="En proceso">
+                        <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">
+                            <i class="bi bi-check-circle-fill me-2"></i> Comprobante Válido
+                        </button>
+                    </form>
+                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
 </div>
+{% endif %}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="{{ url_for('static', filename='js/admin/order_view.js') }}"></script>

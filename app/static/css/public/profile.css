@@ -1,0 +1,64 @@
+/* Foto de perfil */
+.profile-img-desktop {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid white;
+}
+
+.profile-img-mobile {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid white;
+}
+
+/* Navegación lateral (Pills) */
+.custom-pills .nav-link {
+    color: #555;
+    border-radius: 50px; /* Redondeado */
+    padding: 12px 20px;
+    margin-bottom: 5px;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+
+.custom-pills .nav-link:hover {
+    background-color: #f8f9fa;
+    color: #9b59b6; /* Lavanda al hover */
+    transform: translateX(5px);
+}
+
+.custom-pills .nav-link.active {
+    background-color: #9b59b6; /* Lavanda activo */
+    color: white;
+    box-shadow: 0 4px 10px rgba(155, 89, 182, 0.3);
+}
+
+/* Acordeón de Pedidos */
+.accordion-button:not(.collapsed) {
+    background-color: #fcfcfc;
+    color: #9b59b6;
+    box-shadow: inset 0 -1px 0 rgba(0,0,0,.125);
+}
+
+.accordion-button:focus {
+    border-color: #dbcfe2;
+    box-shadow: 0 0 0 0.25rem rgba(155, 89, 182, 0.15);
+}
+
+/* Estrellas en el Modal */
+.star-rating input { display: none; }
+.star-rating label { 
+    font-size: 1.5rem; 
+    color: #ddd; 
+    cursor: pointer; 
+    transition: color 0.2s; 
+}
+.star-rating input:checked ~ label, 
+.star-rating label:hover, 
+.star-rating label:hover ~ label { 
+    color: #ffc107; 
+}

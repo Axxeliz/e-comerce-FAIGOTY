@@ -11,6 +11,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() if csrf_token else '' }}">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
@@ -131,7 +132,47 @@
                 {% endfor %}
             {% endif %}
         {% endwith %}
+        
         {% block content %}{% endblock %}
+    </div>
+
+    <div class="modal fade" id="quickBuyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h6 class="modal-title fw-bold">Selecciona opciones</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex gap-3 mb-3 align-items-center">
+                        <img id="qb-image" src="" class="rounded-3" width="60" height="60" style="object-fit: cover;">
+                        <div>
+                            <h6 id="qb-name" class="mb-0 text-truncate" style="max-width: 150px;"></h6>
+                            <small id="qb-price" class="text-muted fw-bold"></small>
+                        </div>
+                    </div>
+
+                    <form id="quickBuyForm" method="POST" action="">
+                        <input type="hidden" name="quantity" value="1">
+                        <input type="hidden" name="next" value="checkout"> 
+
+                        <div id="qb-colors-container" class="mb-3 d-none quick-buy-options">
+                            <label class="small fw-bold text-muted mb-1 d-block">COLOR</label>
+                            <div class="d-flex flex-wrap gap-2" id="qb-colors-list"></div>
+                        </div>
+
+                        <div id="qb-sizes-container" class="mb-3 d-none quick-buy-options">
+                            <label class="small fw-bold text-muted mb-1 d-block">TALLA</label>
+                            <div class="d-flex flex-wrap gap-2" id="qb-sizes-list"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-dark w-100 rounded-pill py-2" style="background-color: #9b59b6; border-color: #9b59b6;">
+                            Confirmar y Pagar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 
     <footer class="bg-dark text-light pt-5 pb-4 mt-auto border-top border-secondary">
@@ -184,5 +225,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/cards.js') }}"></script>
 </body>
 </html>

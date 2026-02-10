@@ -1,28 +1,99 @@
-/* --- BARRA DE FILTROS (NUEVO) --- */
-.btn {
+/* =========================================
+   1. BARRA DE FILTROS (Colores Intensos)
+   ========================================= */
+.btn-filter {
     transition: all 0.2s ease-in-out;
     border-width: 1px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background-color: white; /* Fondo blanco por defecto */
 }
 
-/* Efecto al pasar el mouse sobre los filtros */
-.btn:hover {
-    transform: translateY(-2px); /* Se eleva un poquito */
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+.btn-filter:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
 }
 
-/* Estado activo (cuando el botón está "presionado") */
-.btn.btn-dark, 
-.btn.btn-warning, 
-.btn.btn-info, 
-.btn.btn-success, 
-.btn.btn-danger {
-    box-shadow: 0 4px 6px rgba(0,0,0,0.15);
-    border-color: transparent;
+/* --- COLORES ESPECÍFICOS (Intensos) --- */
+
+/* Pendiente (Amarillo Fuerte) */
+.btn-filter-warning {
+    color: #856404; /* Texto oscuro para contraste */
+    border-color: #ffc107;
+}
+.btn-filter-warning:hover, 
+.btn-filter-warning.active {
+    background-color: #ffc107;
+    color: #000;
+    border-color: #ffc107;
 }
 
-/* --- TABLA PRINCIPAL --- */
+/* En Proceso (Azul Info Fuerte) */
+.btn-filter-info {
+    color: #055160;
+    border-color: #0dcaf0;
+}
+.btn-filter-info:hover, 
+.btn-filter-info.active {
+    background-color: #0dcaf0;
+    color: #000;
+    border-color: #0dcaf0;
+}
+
+/* Enviado (Lila / Faigothy Sólido) */
+.btn-filter-purple {
+    color: #9b59b6;
+    border-color: #9b59b6;
+}
+.btn-filter-purple:hover, 
+.btn-filter-purple.active {
+    background-color: #9b59b6;
+    color: white;
+    border-color: #9b59b6;
+}
+
+/* Entregado (Verde Sólido) */
+.btn-filter-success {
+    color: #198754;
+    border-color: #198754;
+}
+.btn-filter-success:hover, 
+.btn-filter-success.active {
+    background-color: #198754;
+    color: white;
+    border-color: #198754;
+}
+
+/* Cancelado (Rojo Sólido) */
+.btn-filter-danger {
+    color: #dc3545;
+    border-color: #dc3545;
+}
+.btn-filter-danger:hover, 
+.btn-filter-danger.active {
+    background-color: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+/* Todos (Oscuro Sólido) */
+.btn-filter-dark {
+    color: #212529;
+    border-color: #212529;
+}
+.btn-filter-dark:hover, 
+.btn-filter-dark.active {
+    background-color: #212529;
+    color: white;
+    border-color: #212529;
+}
+
+
+/* =========================================
+   2. TABLA (Header Oscuro)
+   ========================================= */
 .table {
-    border-collapse: separate; /* Permite bordes redondeados si quisieras */
+    border-collapse: separate;
     border-spacing: 0;
 }
 
@@ -32,80 +103,62 @@
     letter-spacing: 1px;
     font-weight: 600;
     border-bottom: 0;
-    background-color: #212529; /* Dark */
+    background-color: #212529; /* Fondo negro */
     color: white;
     border-top: none;
+    padding: 1rem 0.8rem;
 }
 
 .table tbody td {
     vertical-align: middle;
-    padding: 1rem 0.5rem;
+    padding: 1rem 0.8rem;
     border-bottom: 1px solid #f2f2f2;
+    font-size: 0.95rem;
 }
 
-/* Fila de la tabla al pasar el mouse */
 .table-hover tbody tr:hover {
     background-color: #f8f9fa;
     transition: background-color 0.2s ease;
 }
 
-/* --- BADGES (ETIQUETAS) --- */
+/* =========================================
+   3. BADGES (Etiquetas Sólidas)
+   ========================================= */
 .badge {
     font-weight: 600;
     letter-spacing: 0.5px;
-    padding: 0.5em 0.8em;
+    padding: 0.6em 1em;
+    border: none !important; /* Quitamos bordes para que sea full color */
 }
 
-/* Estilos sutiles para los estados */
-.bg-primary-subtle { background-color: #cfe2ff; color: #084298; }
-.bg-success-subtle { background-color: #d1e7dd; color: #0f5132; }
-.bg-warning-subtle { background-color: #fff3cd; color: #664d03; }
-.bg-danger-subtle  { background-color: #f8d7da; color: #842029; }
-.bg-info-subtle    { background-color: #cff4fc; color: #055160; }
-
-/* --- MODAL DE DETALLES --- */
-.modal-header {
-    border-bottom: 1px solid #dee2e6;
-    background-color: #f8f9fa;
+/* Clase personalizada para el lila sólido */
+.bg-purple {
+    background-color: #9b59b6 !important;
+    color: white;
 }
 
-.modal-footer {
-    background-color: #f8f9fa;
+/* =========================================
+   4. MODAL DE ESTADO (Semáforo)
+   ========================================= */
+.status-option {
+    transition: all 0.2s ease;
+    border: 1px solid #eee;
 }
+.status-option:hover { transform: translateX(3px); }
+.cursor-pointer { cursor: pointer; }
 
-.section-title {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #6c757d;
-    margin-bottom: 1rem;
-    display: block;
-}
+/* Colores Semáforo (Mantengo estos suaves solo para el fondo del selector, 
+   pero el texto será oscuro para leerse bien) */
+.status-pending   { background-color: #fff3cd; border-color: #ffecb5; }
+.status-process   { background-color: #cfe2ff; border-color: #b6d4fe; }
+.status-shipped   { background-color: #f3e5f5; border-color: #e1bee7; }
+.status-delivered { background-color: #d1e7dd; border-color: #badbcc; }
+.status-canceled  { background-color: #f8d7da; border-color: #f5c2c7; }
 
-/* Lista de productos dentro del modal */
-.product-item {
-    border: none;
-    border-bottom: 1px solid #f0f0f0;
-}
-
-.product-item:last-child {
-    border-bottom: none;
-}
-
-/* Efecto Zoom en Comprobante */
-.hover-zoom {
-    transition: transform 0.3s ease;
-    cursor: pointer;
-}
-
-.hover-zoom:hover {
-    transform: scale(1.05);
-}
-
-/* Ajuste para el botón de acciones */
-.btn-group .dropdown-menu {
-    border: none;
-    border-radius: 8px;
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+/* =========================================
+   5. UTILIDADES
+   ========================================= */
+.form-control:focus {
+    box-shadow: none;
+    border-color: #9b59b6;
 }

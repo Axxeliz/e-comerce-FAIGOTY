@@ -5,144 +5,274 @@
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/dashboard.css') }}">
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container mt-4 pb-5">
+    
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3">
         <div>
-            <h1 class="h2 mb-0 fw-bold text-dark">Panel de Control</h1>
-            <p class="text-muted small"> Gestión de Pedidos e Inventario</p>
+            <h2 class="fw-bold text-dark brand-font mb-0">Hola, {{ current_user.name.split()[0] }} 👋</h2>
+            <p class="text-muted small mb-0">Resumen de actividad de la tienda</p>
         </div>
-        
-        <div class="dropdown">
-            <button class="btn btn-dark dropdown-toggle shadow-sm rounded-pill px-4" type="button" data-bs-toggle="dropdown">
-                <i class="bi bi-grid-3x3-gap me-2"></i> Gestión Avanzada
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                <li><h6 class="dropdown-header small text-uppercase">Accesos Directos</h6></li>
-                <li><a class="dropdown-item py-2" href="{{ url_for('admin.inventory') }}"><i class="bi bi-list-check me-2"></i> Inventario Completo</a></li>
-                <li><a class="dropdown-item py-2" href="{{ url_for('admin.view_orders') }}"><i class="bi bi-truck me-2"></i> Todos los Pedidos</a></li>
-                <li><a class="dropdown-item py-2" href="{{ url_for('admin.custom_orders') }}"><i class="bi bi-palette me-2"></i> Diseños Personalizados</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item py-2" href="{{ url_for('admin.manage_coupons') }}"><i class="bi bi-ticket-perforated me-2"></i> Marketing y Cupones</a></li>
-                <li><a class="dropdown-item py-2" href="{{ url_for('admin.new_product') }}"><i class="bi bi-plus-circle me-2"></i> Cargar Nuevo Producto</a></li>
-            </ul>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin.inventory') }}" class="btn btn-outline-dark rounded-pill px-4 shadow-sm fw-bold">
+                <i class="bi bi-boxes me-2"></i> Ver Inventario
+            </a>
+            <a href="{{ url_for('admin.view_orders') }}" class="btn btn-dark rounded-pill px-4 shadow-sm action-btn-lavanda text-white fw-bold">
+                <i class="bi bi-list-ul me-2"></i> Ver Pedidos
+            </a>
         </div>
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm bg-primary text-white p-3 text-center h-100">
-                <small class="text-uppercase fw-bold opacity-75" style="font-size: 0.7rem;">Ventas Totales</small>
-                <h3 class="mb-0 fw-bold">{{ orders|length }}</h3>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm bg-warning text-dark p-3 text-center h-100">
-                <small class="text-uppercase fw-bold opacity-75" style="font-size: 0.7rem;">Pendientes de Envío</small>
-                <h3 class="mb-0 fw-bold">{{ orders|selectattr('status', 'eq', 'Pendiente')|list|length }}</h3>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm bg-info text-dark p-3 text-center h-100">
-                <small class="text-uppercase fw-bold opacity-75" style="font-size: 0.7rem;">Stock Global</small>
-                <h3 class="mb-0 fw-bold">{{ products|sum(attribute='stock') }}</h3>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="{{ url_for('admin.custom_orders') }}" class="text-decoration-none h-100">
-                <div class="card border-0 shadow-sm bg-dark text-white p-3 text-center h-100">
-                    <small class="text-uppercase fw-bold opacity-75" style="font-size: 0.7rem;">Nuevos Diseños</small>
-                    <h3 class="mb-0 fw-bold">✨</h3>
-                </div>
-            </a>
-        </div>
-    </div>
-
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-            <h6 class="mb-0 fw-bold text-muted text-uppercase small">Ingresos de la última semana</h6>
-            <a href="{{ url_for('admin.export_orders') }}" class="btn btn-sm btn-outline-success border-0 py-0">
-                <i class="bi bi-file-earmark-excel"></i> Excel
-            </a>
-        </div>
-        <div class="card-body">
-            <div style="height: 250px; width: 100%;">
-                <canvas id="salesChart" 
-                        data-labels='{{ chart_dates | safe }}' 
-                        data-values='{{ chart_values | safe }}'>
-                </canvas>
-            </div>
-        </div>
-    </div>
-
-    <div class="row g-4">
-        <div class="col-lg-7">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
-                    <h5 class="mb-0 small fw-bold text-uppercase"><i class="bi bi-clock-history me-2"></i> Últimos Pedidos</h5>
-                    <a href="{{ url_for('admin.view_orders') }}" class="btn btn-sm btn-light py-0 px-2 fw-bold" style="font-size: 0.7rem;">VER TODOS</a>
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="small bg-light">
-                                <tr>
-                                    <th class="ps-3 border-0">ID</th>
-                                    <th class="border-0">Cliente</th>
-                                    <th class="border-0">Total</th>
-                                    <th class="text-end pe-3 border-0">Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for order in orders[:5] %}
-                                <tr>
-                                    <td class="ps-3 small fw-bold">#{{ order.id }}</td>
-                                    <td class="small">{{ order.customer_name }}</td>
-                                    <td class="fw-bold text-primary small">Gs. {{ "{:,.0f}".format(order.total_price).replace(',', '.') }}</td>
-                                    <td class="text-end pe-3">
-                                        <span class="badge {% if order.status == 'Pendiente' %}bg-warning text-dark{% else %}bg-light text-dark border{% endif %} rounded-pill" style="font-size: 0.65rem;">
-                                            {{ order.status }}
-                                        </span>
-                                    </td>
-                                </tr>
-                                {% else %}
-                                <tr>
-                                    <td colspan="4" class="text-center py-3 text-muted small">No hay ventas registradas.</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100 rounded-4 p-3">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-success-subtle text-success rounded-circle me-3">
+                        <i class="bi bi-currency-dollar fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted small text-uppercase mb-0 fw-bold ls-1">Ingresos (Mes)</p>
+                        <h5 class="fw-bold mb-0">Gs. {{ "{:,.0f}".format(month_income).replace(',', '.') }}</h5>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-5">
-            <div class="card shadow-sm border-0 h-100">
-                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
-                    <h5 class="mb-0 small fw-bold text-uppercase"><i class="bi bi-plus-square me-2"></i> Stock Reciente</h5>
-                    <a href="{{ url_for('admin.inventory') }}" class="btn btn-sm btn-outline-light py-0 px-2 fw-bold" style="font-size: 0.7rem;">INVENTARIO</a>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <a href="{{ url_for('admin.view_orders', status='Pendiente') }}" class="text-decoration-none text-dark">
+                <div class="card border-0 shadow-sm h-100 rounded-4 p-3 hover-lift cursor-pointer">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-box bg-warning-subtle text-warning rounded-circle me-3">
+                            <i class="bi bi-box-seam fs-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted small text-uppercase mb-0 fw-bold ls-1">Pendientes</p>
+                            <h4 class="fw-bold mb-0">{{ pending_count }}</h4>
+                        </div>
+                    </div>
                 </div>
-                <div class="card-body p-0">
-                    <ul class="list-group list-group-flush">
-                        {% for product in products %}
-                        <li class="list-group-item d-flex align-items-center border-0 py-3">
-                            <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" 
-                                 class="rounded border me-3 img-product-dash" width="45" height="45">
-                            <div class="flex-grow-1">
-                                <div class="fw-bold small">{{ product.name }}</div>
-                                <div class="text-muted" style="font-size: 0.75rem;">Stock: {{ product.stock }} un. | Gs. {{ "{:,.0f}".format(product.price).replace(',', '.') }}</div>
-                            </div>
-                            <a href="{{ url_for('admin.edit_product', product_id=product.id) }}" class="btn btn-sm btn-outline-secondary border-0"><i class="bi bi-pencil"></i></a>
-                        </li>
-                        {% else %}
-                        <li class="list-group-item text-center py-3 text-muted small">Aún no has cargado productos.</li>
-                        {% endfor %}
-                    </ul>
+            </a>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <a href="{{ url_for('admin.custom_orders') }}" class="text-decoration-none text-dark">
+                <div class="card border-0 shadow-sm h-100 rounded-4 p-3 hover-lift">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-box bg-purple-subtle text-purple rounded-circle me-3">
+                            <i class="bi bi-stars fs-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted small text-uppercase mb-0 fw-bold ls-1">Diseños Nuevos</p>
+                            <h4 class="fw-bold mb-0">{{ custom_pending }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100 rounded-4 p-3">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-light text-muted rounded-circle me-3">
+                        <i class="bi bi-receipt fs-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted small text-uppercase mb-0 fw-bold ls-1">Ventas Totales</p>
+                        <h4 class="fw-bold mb-0">{{ all_orders_count }}</h4>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0">Rendimiento de Ventas</h6>
+                    <small class="text-muted">Últimos 7 días</small>
+                </div>
+                <div class="card-body">
+                    <div style="height: 300px; width: 100%;">
+                        <canvas id="salesChart" 
+                                data-labels='{{ chart_dates | safe }}' 
+                                data-values='{{ chart_values | safe }}'>
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 mb-4 h-100">
+                <div class="card-header bg-dark text-white py-3 border-0 rounded-top-4">
+                    <h6 class="fw-bold mb-0 text-uppercase small"><i class="bi bi-lightning-charge-fill me-2 text-warning"></i> Acciones Rápidas</h6>
+                </div>
+                <div class="card-body p-3 d-flex flex-column justify-content-center gap-2">
+                    <a href="{{ url_for('admin.new_product') }}" class="btn btn-outline-dark rounded-pill text-start py-2">
+                        <i class="bi bi-plus-circle-fill me-2 text-success"></i> Nuevo Producto
+                    </a>
+                    <button type="button" class="btn btn-outline-dark rounded-pill text-start py-2" data-bs-toggle="modal" data-bs-target="#categoryModal">
+                        <i class="bi bi-tags-fill me-2 text-primary"></i> Nueva Categoría
+                    </button>
+                    <a href="{{ url_for('admin.manage_coupons') }}" class="btn btn-outline-dark rounded-pill text-start py-2">
+                        <i class="bi bi-ticket-perforated-fill me-2 text-danger"></i> Crear Cupón
+                    </a>
+                    <a href="{{ url_for('admin.inventory') }}" class="btn btn-outline-secondary rounded-pill text-start py-2">
+                        <i class="bi bi-boxes me-2"></i> Ver Inventario Completo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mt-4 overflow-hidden">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0 fw-bold">Últimos Pedidos</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light small text-muted text-uppercase">
+                    <tr>
+                        <th class="ps-4">ID</th>
+                        <th>Cliente</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td class="ps-4 fw-bold text-muted">#{{ order.id }}</td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="fw-bold">{{ order.customer_name }}</span>
+                                <small class="text-muted">{{ order.date_ordered.strftime('%d/%m %H:%M') }}</small>
+                            </div>
+                        </td>
+                        <td class="fw-bold text-dark">Gs. {{ "{:,.0f}".format(order.total_price).replace(',', '.') }}</td>
+                        <td>
+                            {% if order.status == 'Pendiente' %}
+                                <span class="badge bg-warning text-dark rounded-pill">Pendiente</span>
+                            {% elif order.status == 'Enviado' %}
+                                <span class="badge bg-primary rounded-pill" style="background-color: #9b59b6 !important;">Enviado</span>
+                            {% elif order.status == 'Entregado' %}
+                                <span class="badge bg-success rounded-pill">Entregado</span>
+                            {% else %}
+                                <span class="badge bg-secondary rounded-pill">{{ order.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end gap-2 align-items-center">
+                                <a href="https://wa.me/{{ order.customer_phone|replace(' ', '')|replace('-', '') }}?text=Hola {{ order.customer_name }}, te escribo de Faigothy sobre tu pedido #{{ order.id }}..." 
+                                   target="_blank" 
+                                   class="btn btn-sm btn-success rounded-circle shadow-sm d-flex align-items-center justify-content-center" 
+                                   style="width: 32px; height: 32px;"
+                                   title="Contactar por WhatsApp">
+                                    <i class="bi bi-whatsapp"></i>
+                                </a>
+                                
+                                <button class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-bold" 
+                                        style="font-size: 0.8rem;"
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#statusModal{{ order.id }}">
+                                    Estado
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center py-4">No hay pedidos recientes.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
+
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h6 class="modal-title fw-bold">Nueva Categoría</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('admin.create_category') }}" method="POST">
+                    <div class="mb-3">
+                        <input type="text" name="name" class="form-control rounded-pill bg-light border-0" placeholder="Ej: Anillos" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-dark rounded-pill">Crear</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for order in orders %}
+<div class="modal fade" id="statusModal{{ order.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h6 class="modal-title fw-bold">Actualizar Estado #{{ order.id }}</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('admin.update_order_status_post', order_id=order.id) }}" method="POST">
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        
+                        <label class="status-option status-pending rounded-3 p-3 cursor-pointer border d-flex align-items-center">
+                            <input class="form-check-input me-3" type="radio" name="status" value="Pendiente" {{ 'checked' if order.status == 'Pendiente' }}>
+                            <div>
+                                <span class="fw-bold d-block text-dark">Pendiente</span>
+                                <small class="text-muted">Pedido recibido, esperando acción.</small>
+                            </div>
+                        </label>
+
+                        <label class="status-option status-process rounded-3 p-3 cursor-pointer border d-flex align-items-center">
+                            <input class="form-check-input me-3" type="radio" name="status" value="En proceso" {{ 'checked' if order.status == 'En proceso' }}>
+                            <div>
+                                <span class="fw-bold d-block text-dark">En proceso</span>
+                                <small class="text-muted">Empacando y preparando.</small>
+                            </div>
+                        </label>
+
+                        <label class="status-option status-shipped rounded-3 p-3 cursor-pointer border d-flex align-items-center">
+                            <input class="form-check-input me-3" type="radio" name="status" value="Enviado" {{ 'checked' if order.status == 'Enviado' }}>
+                            <div>
+                                <span class="fw-bold d-block text-dark">Enviado 🚚</span>
+                                <small class="text-muted">Se envía correo al cliente automáticamente.</small>
+                            </div>
+                        </label>
+
+                        <label class="status-option status-delivered rounded-3 p-3 cursor-pointer border d-flex align-items-center">
+                            <input class="form-check-input me-3" type="radio" name="status" value="Entregado" {{ 'checked' if order.status == 'Entregado' }}>
+                            <div>
+                                <span class="fw-bold d-block text-dark">Entregado ✅</span>
+                                <small class="text-muted">El cliente ya tiene el producto.</small>
+                            </div>
+                        </label>
+
+                        <label class="status-option status-canceled rounded-3 p-3 cursor-pointer border d-flex align-items-center">
+                            <input class="form-check-input me-3" type="radio" name="status" value="Cancelado" {{ 'checked' if order.status == 'Cancelado' }}>
+                            <div>
+                                <span class="fw-bold d-block text-danger">Cancelado</span>
+                                <small class="text-muted">Anular pedido y devolver stock.</small>
+                            </div>
+                        </label>
+
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-dark rounded-pill py-2">Confirmar Cambio</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="{{ url_for('static', filename='js/admin/dashboard_charts.js') }}"></script>

@@ -29,8 +29,12 @@ def save_profile_picture(form_picture):
 
     output_size = (150, 150)
     i = Image.open(form_picture)
+    # Si la imagen tiene transparencia (RGBA) o paleta (P), la convertimos a RGB
+    if i.mode in ('RGBA', 'P'):
+        i = i.convert('RGB')
     i.thumbnail(output_size)
     i.save(picture_path)
+
     return picture_fn
 
 # RUTAS DE USUARIO
@@ -268,12 +272,16 @@ def view_cart():
             
     return render_template('public/cart.html', cart_items=cart_items, total=total_price, discount=round(discount_amount, 2), final_total=round(final_total, 2))
 
+# --- RUTA DE AÑADIR AL CARRITO (MODIFICADA PARA 'COMPRAR AHORA') ---
 @public_bp.route('/add_to_cart/<int:product_id>', methods=['POST'])
 def add_to_cart(product_id):
     product = Product.query.get_or_404(product_id)
     quantity = int(request.form.get('quantity', 1))
-    color = request.form.get('color', 'N/A') # Ajuste: 'color' coincide con el name del select en el modal
-    size = request.form.get('size', 'N/A')   # Ajuste: 'size' coincide con el name del select en el modal
+    color = request.form.get('color', 'N/A')
+    size = request.form.get('size', 'N/A')
+    
+    # NUEVO: Capturar si el usuario quiere ir directo al checkout
+    next_step = request.form.get('next')
 
     if 'cart' not in session:
         session['cart'] = {}
@@ -291,6 +299,11 @@ def add_to_cart(product_id):
     cart[cart_key] = current_in_cart + quantity
     session.modified = True
     flash(f'Agregado: {product.name}', 'success')
+    
+    # NUEVO: Si viene del botón "Comprar", vamos al checkout
+    if next_step == 'checkout':
+        return redirect(url_for('public.checkout'))
+        
     return redirect(request.referrer or url_for('public.home'))
 
 @public_bp.route('/cart/delete/<path:cart_key>', methods=['POST'])

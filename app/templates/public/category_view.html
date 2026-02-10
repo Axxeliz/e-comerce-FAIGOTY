@@ -1,8 +1,11 @@
 {% extends "base.html" %}
-{% block title %}{{ category.name }}{% endblock %}
+{% from "macros/cards.html" import render_product_card %}
+
+{% block title %}{{ category.name }} - Faigothy{% endblock %}
 
 {% block content %}
 <div class="container py-5">
+    
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ url_for('public.home') }}">Inicio</a></li>
@@ -11,11 +14,11 @@
     </nav>
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="fw-bold">{{ category.name }}</h1>
+        <h1 class="fw-bold brand-font mb-0">{{ category.name }}</h1>
         
         <form class="d-flex align-items-center" method="GET">
             <input type="hidden" name="category_id" value="{{ category.id }}">
-            <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+            <select name="sort" class="form-select form-select-sm rounded-pill border-dark" onchange="this.form.submit()" style="min-width: 180px;">
                 <option value="newest" {% if sort_option == 'newest' %}selected{% endif %}>✨ Más Recientes</option>
                 <option value="price_asc" {% if sort_option == 'price_asc' %}selected{% endif %}>💲 Precio: Bajo a Alto</option>
                 <option value="price_desc" {% if sort_option == 'price_desc' %}selected{% endif %}>💎 Precio: Alto a Bajo</option>
@@ -23,28 +26,49 @@
         </form>
     </div>
 
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 mb-5">
         {% for product in products %}
-            {% include 'public/includes/product_card.html' %}
+            {{ render_product_card(product, current_user, session) }}
         {% else %}
             <div class="col-12 text-center py-5">
-                <h3 class="text-muted">No hay productos en esta categoría aún.</h3>
+                <i class="bi bi-box-seam display-1 text-muted opacity-25 mb-3"></i>
+                <h3 class="text-muted fw-bold">No hay productos en esta categoría aún.</h3>
+                <p class="text-muted">Estamos trabajando en nuevos diseños mágicos.</p>
+                <a href="{{ url_for('public.home') }}" class="btn btn-dark rounded-pill mt-3 px-4">Volver al Inicio</a>
             </div>
         {% endfor %}
     </div>
 
     {% if pagination.pages > 1 %}
-    <nav class="mt-5">
+    <nav aria-label="Page navigation" class="mt-5">
         <ul class="pagination justify-content-center">
+            <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
+                <a class="page-link rounded-start-pill text-dark border-0 shadow-sm mx-1" 
+                   href="{{ url_for('public.home', category_id=category.id, page=pagination.prev_num, sort=sort_option) }}">
+                   <i class="bi bi-chevron-left"></i> Anterior
+                </a>
+            </li>
+
             {% for page_num in pagination.iter_pages() %}
                 {% if page_num %}
-                    <li class="page-item {% if pagination.page == page_num %}active{% endif %}">
-                        <a class="page-link" href="{{ url_for('public.home', category_id=category.id, page=page_num, sort=sort_option) }}">{{ page_num }}</a>
+                    <li class="page-item {{ 'active' if pagination.page == page_num }}">
+                        <a class="page-link rounded-circle border-0 shadow-sm mx-1 {{ 'bg-dark text-white' if pagination.page == page_num else 'text-dark' }}" 
+                           href="{{ url_for('public.home', category_id=category.id, page=page_num, sort=sort_option) }}"
+                           style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                           {{ page_num }}
+                        </a>
                     </li>
                 {% else %}
-                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                    <li class="page-item disabled"><span class="page-link border-0 bg-transparent">...</span></li>
                 {% endif %}
             {% endfor %}
+
+            <li class="page-item {{ 'disabled' if not pagination.has_next }}">
+                <a class="page-link rounded-end-pill text-dark border-0 shadow-sm mx-1" 
+                   href="{{ url_for('public.home', category_id=category.id, page=pagination.next_num, sort=sort_option) }}">
+                   Siguiente <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
         </ul>
     </nav>
     {% endif %}
